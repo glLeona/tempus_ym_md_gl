@@ -1,5 +1,0 @@
-﻿Testlauf     2026-12-16_2220
-Rechner      POCKETSAGE, Microsoft Windows NT 10.0.26300.0
-.NET SDK     10.0.405
-Quellstand   009b57c mit lokalen Änderungen
-Filter       alle Tests
