@@ -6,7 +6,7 @@
 | Team | Davina Melzer (DM), Merve Yigit (MY), Leona Glanzmann (LG) |
 | Testbasis | Pflichtenheft TV-ZES-P2-PH v1.2 (71 FA/NFA, davon 47 Prio 1), Projektauftrag v1.0, Testkonzept v0.3 |
 | Testobjekt | Tempus 1.1.0 (Frontend-Stand 26.11.2026, tempus.js-Hash `fe03e9264b4702ee`), Testumgebung `https://g06.ina3c.gbssg.ch` |
-| Testzeitraum | 20.12.2026 mit der C#-Testsuite: Funktionstests 17:05 (Grundlage dieses Berichts), Last gleichzeitig und Auswertung 17:10, Nachtest-Probelauf 17:11, Dauerlast 18:27–19:28 (Wiederholung, der erste Versuch ab 17:12 ist wegen WLAN-Ausfalls am Testrechner ungültig). Vorläufe am 19.12.2026 mit der früheren JavaScript-Fassung der Testsuite |
+| Testzeitraum | 20.12.2026 mit der C#-Testsuite: Funktionstests 20:39 (Grundlage dieses Berichts; Vorlauf 17:05 mit Testfall für Testfall demselben Ergebnis), Last gleichzeitig und Auswertung 17:10, Nachtest-Probelauf 17:11, Dauerlast 18:27–19:28 (Wiederholung, der erste Versuch ab 17:12 ist wegen WLAN-Ausfalls am Testrechner ungültig). Vorläufe am 19.12.2026 mit der früheren JavaScript-Fassung der Testsuite |
 | Stand | Entwurf zur Durchsicht durch das Team, vor der Abgabe am 12.01.2027 |
 
 ## 1 Empfehlung auf einen Blick
