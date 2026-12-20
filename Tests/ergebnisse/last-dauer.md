@@ -2,7 +2,9 @@
 
 | Kriterium | Ergebnis |
 |---|---|
-| p95 ≤ 2000 ms | erfüllt |
+| p95 Anmelden ≤ 2 s | **nicht erfüllt** |
+| p95 Übersicht laden ≤ 2 s | erfüllt |
+| p95 Eintrag speichern ≤ 2 s | erfüllt |
 | Fehlerquote < 1 % | erfüllt |
 | Dauer ≥ 60 min | erfüllt |
 
@@ -121,7 +123,9 @@
     "mittel": 392
   },
   "bewertung": {
-    "p95 ≤ 2000 ms": true,
+    "p95 Anmelden ≤ 2 s": false,
+    "p95 Übersicht laden ≤ 2 s": true,
+    "p95 Eintrag speichern ≤ 2 s": true,
     "Fehlerquote < 1 %": true,
     "Dauer ≥ 60 min": true
   }
