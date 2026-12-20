@@ -21,6 +21,7 @@ public static class Lasttest
     static readonly JsonNode Ziel = Konfiguration.Referenz["TB-4"] ?? new JsonObject();
     static int P95Ms => Ziel.IOpt("p95_ms") ?? 2000;
     static double FehlerMaxProzent => (Ziel["fehlerquote_max"]?.GetValue<double>() ?? 0.01) * 100;
+    static int DauerMin => Ziel.IOpt("dauer_min") ?? 60;
     static int AuswertungMs => Ziel.IOpt("auswertung_max_ms") ?? 5000;
     static List<string> Logins => Konfiguration.Testdatei("lastkonten.json")["konten"].Liste().Select(k => k is JsonValue ? k.GetValue<string>() : k.S("login")).ToList();
 
@@ -204,7 +205,8 @@ public static class Lasttest
         {
             [$"p95 ≤ {P95Ms} ms"] = gesamt.IOpt("p95") <= P95Ms,
             [$"Fehlerquote < {FehlerMaxProzent} %"] = quote < FehlerMaxProzent,
-            [$"Dauer ≥ {minuten} min"] = tatsaechlich >= minuten - 0.5,
+            // Soll aus dem Testkonzept, nicht aus --minuten: ein verkürzter Lauf erfüllt das Kriterium nicht
+            [$"Dauer ≥ {DauerMin} min"] = tatsaechlich >= DauerMin - 0.5,
         });
         return erg;
     }
@@ -217,7 +219,7 @@ public static class Lasttest
         {
             "gleichzeitig" => new Func<Task<JsonObject>>[] { Gleichzeitig },
             "auswertung" => [() => Auswertung(Arg("monat", "2026-11"))],
-            "dauer" => [() => Dauer(double.Parse(Arg("minuten", (Ziel.IOpt("dauer_min") ?? 60).ToString())))],
+            "dauer" => [() => Dauer(double.Parse(Arg("minuten", DauerMin.ToString())))],
             "kurz" => [Gleichzeitig, () => Auswertung(Arg("monat", "2026-11")), () => Dauer(double.Parse(Arg("minuten", "5")))],
             _ => throw new ArgumentException("Phase unbekannt: " + phase),
         };

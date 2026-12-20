@@ -157,7 +157,7 @@
   },
   {
     "id": "FB-08",
-    "titel": "Last: Anmeldungen schlagen mit HTTP 503 fehl, Speichern bei Spitzenlast p95 > 11 s",
+    "titel": "Last: Anmeldungen schlagen mit HTTP 503 fehl, Speichern bei Spitzenlast p95 über 2 s",
     "schweregrad": "hoch",
     "prioritaet": "vor Einführung",
     "anforderung": "NFA-ZU-02 (Prio 1); Antwortzeit unter Spitzenlast über der 2-s-Grenze (das Abnahmekriterium von LE-01, die 60-min-Dauerlast, ist erfüllt)",
@@ -168,7 +168,7 @@
     "schritte": "dotnet run --project TvZes.Werkzeuge -- last gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig).",
     "testdaten": "50 Konten aus testdaten/lastkonten.json, Tag 13.12.2026, Notiz TVZES-LAST",
     "erwartet": "Alle 50 angemeldet; 500 Einträge; p95 ≤ 2 s.",
-    "tatsaechlich": "2 Anmeldungen HTTP 503 «Datenbank momentan nicht verfügbar»; Anmeldung aller 29 s; 480/480 gesendete Einträge korrekt gespeichert (keine Verluste/Duplikate), aber Speichern Median 10,9 s, p95 11,2 s.",
+    "tatsaechlich": "Lauf 20.12.2026 (C#-Lastprogramm): 3 Anmeldungen HTTP 503 «Datenbank momentan nicht verfügbar»; Anmeldung aller 26 s; 470/470 gesendete Einträge korrekt gespeichert (keine Verluste/Duplikate), Speichern Median 1,8 s, p95 3,1 s. Lauf 19.12.2026: 2 × HTTP 503, p95 11,2 s. Der Fehler tritt in beiden Läufen auf.",
     "folge": "Am Monatsende abgewiesene Anmeldungen und lange Wartezeiten.",
     "workaround": "Erneut versuchen (Meldung fordert dazu auf).",
     "status": "offen"

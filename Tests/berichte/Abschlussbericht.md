@@ -4,9 +4,9 @@
 |---|---|
 | Projekt | TV-ZES, Testvorhaben Zeiterfassungssystem LME AG (M306/M450) |
 | Team | Davina Melzer (DM), Merve Yigit (MY), Leona Glanzmann (LG) |
-| Testbasis | Pflichtenheft TV-ZES-P2-PH v1.2 (71 FA/NFA, davon 47 Prio 1), Projektauftrag v1.0, Testkonzept v0.2 |
+| Testbasis | Pflichtenheft TV-ZES-P2-PH v1.2 (71 FA/NFA, davon 47 Prio 1), Projektauftrag v1.0, Testkonzept v0.3 |
 | Testobjekt | Tempus 1.1.0 (Frontend-Stand 26.11.2026, tempus.js-Hash `fe03e9264b4702ee`), Testumgebung `https://g06.ina3c.gbssg.ch` |
-| Testzeitraum | 19.12.2026: Lauf 1 (20:34), Dauerlast (19:47–20:47 UTC), Lauf 2 (21:48, Grundlage dieses Berichts). Server-Datum «heute» = 19.12.2026 |
+| Testzeitraum | 20.12.2026 mit der C#-Testsuite: Funktionstests 17:05 (Grundlage dieses Berichts), Last gleichzeitig und Auswertung 17:10, Nachtest-Probelauf 17:11, Dauerlast 18:27–19:28 (Wiederholung, der erste Versuch ab 17:12 ist wegen WLAN-Ausfalls am Testrechner ungültig). Vorläufe am 19.12.2026 mit der früheren JavaScript-Fassung der Testsuite |
 | Stand | Entwurf zur Durchsicht durch das Team, vor der Abgabe am 12.01.2027 |
 
 ## 1 Empfehlung auf einen Blick
@@ -28,19 +28,19 @@ Sitzung 12 h Q01). Unser Pflichtenheft fordert sie aber.
 
 | Bereich | Durchführungen | bestanden | nicht bestanden | nicht anwendbar¹ | Kernaussage |
 |---|---|---|---|---|---|
-| TB-1 Abrechnung, Abwesenheiten, Lohn, Projektsummen | 36 | 15 | 11 | 10 | Berechnungen korrekt. Feiertage, Abwesenheitstypen, HR-Korrektur und Austritt fehlen. |
-| TB-2 Berechtigungen, Datenschutz | 89 | 68 | 15 | 6 | MA, PL und EL wie gefordert. Admin hat zu viele Rechte, HR zu wenige. |
-| TB-3 Zeiterfassung, drei Umgebungen | 35 | 17 | 14 | 4 | Erfassen, Ändern und Löschen in Edge, Chrome und Smartphone-Emulation in Ordnung. Meldungen, 360 px und Projektzuweisung mangelhaft. |
-| TB-4 Last und Integrität | 3 | 2 | 1 | 0 | Keine Datenverluste, Dauerlast 60 min stabil. Spitzenlast: HTTP 503 und p95 11 s. |
-| **Total** | **163** | **102** | **41** | **20** | 0 blockiert, 0 nicht ausgeführt |
+| TB-1 Abrechnung, Abwesenheiten, Lohn, Projektsummen | 25 | 13 | 12 | 0 | Berechnungen korrekt. Feiertage, Abwesenheitstypen, HR-Korrektur und Austritt fehlen. |
+| TB-2 Berechtigungen, Datenschutz | 84 | 69 | 15 | 0 | MA, PL und EL wie gefordert. Admin hat zu viele Rechte, HR zu wenige. |
+| TB-3 Zeiterfassung, drei Umgebungen | 31 | 18 | 13 | 0 | Erfassen, Ändern und Löschen in Edge, Chrome und Smartphone-Emulation in Ordnung. Meldungen, 360 px und Projektzuweisung mangelhaft. |
+| TB-4 Last und Integrität | 3 | 2 | 1 | 0 | Keine Datenverluste, Dauerlast 60 min stabil (Fehlerquote 0,12 %). Spitzenlast: HTTP 503 und p95 3,1 s. |
+| **Total** | **143** | **102** | **41** | **0** | 0 blockiert, 0 nicht ausgeführt |
 
-¹ Testfälle, die nur in einer Umgebung laufen (z. B. Funktionsumfang nur in Edge, Verbindungsverlust nur unterwegs).
+¹ Die C#-Testsuite legt Durchführungen nur für die Umgebungen an, in denen ein Testfall vorgesehen ist (z. B. Funktionsumfang nur in Edge, Verbindungsverlust nur unterwegs). Deshalb gibt es keine «nicht anwendbar»-Zeilen mehr (Lauf 19.12.: 20). Zuordnung: TB-1 = AR, AB, LO, ZE-06 · TB-2 = BR, SI, PA, RE · TB-3 = übrige ZE, VA, KO, ZU-03, WA, Smoke-Test.
 
 Das vollständige Protokoll je Durchführung (Version, Umgebung, Soll, Ist, Status, Beleg) steht in
 `ergebnisse/Testprotokoll.md|.csv` und `ergebnisse/TV-ZES_Testfaelle_und_Protokoll.xlsx`. Die Belege (Screenshots,
-Traces, Exportdatei) liegen in `ergebnisse/html-report`.
+Exportdatei) liegen in `ergebnisse/artefakte`, der Bericht von `dotnet test` in `ergebnisse/testlauf.trx`.
 
-Lauf 2 hat Lauf 1 Testfall für Testfall bestätigt (gleiche Abweichungen). Neu dazu kam nur TF-AB-07-01, der nach Lauf 1 ergänzt wurde. Die Ergebnisse sind damit reproduzierbar.
+Der C#-Lauf vom 20.12.2026 hat die beiden Läufe vom 19.12.2026 (JavaScript-Fassung) Testfall für Testfall bestätigt: Dieselben 40 Funktionstestfälle sind nicht bestanden, alle übrigen bestanden. Die Ergebnisse sind damit reproduzierbar und hängen nicht von der Programmiersprache der Testsuite ab.
 
 ## 3 Abdeckung der Anforderungen
 
@@ -63,7 +63,7 @@ Lauf 2 hat Lauf 1 Testfall für Testfall bestätigt (gleiche Abweichungen). Neu 
 | FA-ZE-03 | Z1 | FB-06 hoch | Alle Projekte für alle buchbar |
 | FA-BR-07, FA-BR-08 | Z3 | FB-07 hoch | Kein Austritt, kein Ferienanspruch, keine Kontodeaktivierung |
 | FA-BR-02 (F7 PL) | Z3 | FB-19 mittel | PL sieht nicht, wer abwesend ist |
-| NFA-ZU-02 | Z6 | FB-08 hoch | Gleichzeitige Anmeldung: 2 × HTTP 503; Speichern unter Spitzenlast p95 11 s |
+| NFA-ZU-02 | Z6 | FB-08 hoch | Gleichzeitige Anmeldung: 3 × HTTP 503; Speichern unter Spitzenlast p95 3,1 s (19.12.: 2 × HTTP 503, p95 11,2 s) |
 | NFA-ZU-03, FA-VA-06 | Z1 | FB-10 mittel | Verbindungsabbruch: Meldung «Failed to fetch» |
 | FA-VA-01, FA-VA-04, FA-VA-06 | Z1 | FB-11 mittel | Meldungen nennen das Feld nicht; Pause als Text ergibt leere Meldung |
 | NFA-KO-02 | Z1 | FB-12 mittel | 360 px: «Ändern»/«Löschen» nur mit seitlichem Scrollen erreichbar |
@@ -115,15 +115,15 @@ Denkzeit 5–15 s).
 
 | Messung | Ergebnis | Soll | Bewertung |
 |---|---|---|---|
-| Datenintegrität 50 × 10 gleichzeitig | 480/480 gesendete Einträge korrekt, 0 falsch, 0 Duplikate | 500 vollständig | **nicht erfüllt**: 2 Konten wegen HTTP 503 nicht angemeldet |
+| Datenintegrität 50 × 10 gleichzeitig | 470/470 gesendete Einträge korrekt, 0 falsch, 0 Duplikate | 500 vollständig | **nicht erfüllt**: 3 Konten wegen HTTP 503 nicht angemeldet |
 | Wettlauf 10 überlappende Buchungen | 1 gespeichert, 9 abgewiesen | ≤ 1 | erfüllt |
-| Speichern unter Spitzenlast | Median 10,9 s, p95 11,2 s | p95 ≤ 2 s | nicht erfüllt |
-| Auswertungen (5 parallel) | HR-Stundenliste max 1,4 s · Projektbericht max 1,4 s (je 25 Abfragen, 0 Fehler) | ≤ 5 s | erfüllt |
-| Dauerlast 60 min | 60,2 min, 50 Benutzer, 51 126 Anfragen, 0 Fehler, p95 gesamt 0,81 s (Anmeldung 1,69 s · Übersicht 0,89 s · Buchen 0,20 s · Löschen 0,17 s), max 5,1 s | p95 ≤ 2 s, Fehler < 1 % | erfüllt² |
+| Speichern unter Spitzenlast | Median 1,8 s, p95 3,1 s | p95 ≤ 2 s | nicht erfüllt |
+| Auswertungen (5 parallel) | HR-Stundenliste max 2,2 s · Projektbericht max 2,1 s (je 25 Abfragen, 0 Fehler) | ≤ 5 s | erfüllt |
+| Dauerlast 60 min | 60,2 min, 50 Benutzer, 47 625 Anfragen, 59 Fehler (0,12 %), p95 gesamt 1,34 s (Anmeldung 4,68 s · Übersicht 1,63 s · Buchen 0,98 s · Löschen 0,96 s), max 80,2 s | p95 ≤ 2 s, Fehler < 1 % | erfüllt² |
 
-² Bei der ersten Auswertung hat das Skript die Antwort «204 – gespeichert ohne Inhalt» beim Buchen als Fehler gezählt (Fehlerquote 32,25 %). Das liess sich eindeutig korrigieren: Die Fehlerzahl war genau gleich der Zahl der Buchungen (16 486), und jede dieser Buchungen wurde danach gefunden und gelöscht, war also gespeichert. Andere Fehler oder Ausnahmen gab es nicht. Skript und Ergebnisdatei sind korrigiert, die Herleitung steht in `ergebnisse/last-dauer.json` (Feld `korrektur`). Beim nächsten Lauf misst das korrigierte Skript direkt.
+² Wiederholung. Der erste Versuch (17:12–18:12) ist ungültig: Der Testrechner hatte zwischen 18:03 und 18:08 kein WLAN, alle Anfragen scheiterten schon im Client («An error occurred while sending the request»), Fehlerquote 3,96 %. Auch im gültigen Lauf fallen die 59 Fehler gebündelt in drei kurze WLAN-Aussetzer (18:37, 19:03–19:04, 19:07–19:08); die aufgezeichneten Beispiele sind alle Verbindungsfehler des Testrechners, keine Fehlerantworten des Servers. Die Anmeldung allein liegt mit p95 4,7 s über 2 s; das Abnahmekriterium bezieht sich auf alle Anfragen zusammen.
 
-*Empfehlung:* Unter realistischer Dauerlast (Denkzeit) erfüllt Tempus NFA-LE-01 und NFA-ZU-01 deutlich. Die gleichzeitige Spitze (500 Schreibvorgänge innert 1 s) ist schärfer als der reale Monatsabschluss. Die
+*Empfehlung:* Unter realistischer Dauerlast (Denkzeit) erfüllt Tempus NFA-LE-01 und NFA-ZU-01. Die gleichzeitige Spitze (500 Schreibvorgänge innert 1 s) ist schärfer als der reale Monatsabschluss. Die
 SQLite-Datenbank serialisiert Schreibzugriffe, und die PBKDF2-Anmeldung ist bewusst rechenintensiv. Auflagen: (1) Die
 Meldung «Datenbank momentan nicht verfügbar» darf im Betrieb nicht auftreten; dazu sind Wartezeit/Retry im Server
 anzupassen. (2) Messung auf der Produktivhardware wiederholen (`dotnet run --project TvZes.Werkzeuge -- last gleichzeitig`, `dotnet run --project TvZes.Werkzeuge -- last dauer`).
@@ -169,8 +169,8 @@ Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und 
 
 ## 7 Abweichungen vom Testkonzept
 
-1. **Werkzeug Lasttest:** Auf dem Testrechner ist kein Java installiert, deshalb gibt es kein JMeter. Das Lastprofil aus TK
-   5.4 ist als C#-Programm `TvZes.Werkzeuge/Lasttest.cs` umgesetzt (gleiche Benutzerzahl, Dauer, Kennzahlen p95 und Fehlerquote).
+1. **Werkzeug Lasttest:** Statt JMeter setzt ein C#-Programm (`TvZes.Werkzeuge/Lasttest.cs`) das Lastprofil aus TK 5.4 um
+   (gleiche Benutzerzahl, Dauer, Kennzahlen p95 und Fehlerquote). So sind alle Tests in C# geschrieben und laufen ohne zusätzliche Java-Installation.
    Die Ergebnisse liegen als JSON/MD vor.
 2. **Automatisierungsgrad:** Das TK sieht vor allem manuelle Systemtests vor. Wir haben die wiederholbaren Prio-1-Fälle
    automatisiert (C# mit xUnit und Playwright für .NET). Damit kann jeder Testfall als Regressionstest erneut laufen, und jede Durchführung
@@ -197,5 +197,5 @@ tragen die Bemerkung `TVZES…` und werden vor und nach jedem Lauf entfernt.
 3. Entwicklungsteam: FB-01 und FB-02 «sofort», die übrigen «hoch» vor der Einführung beheben. Für die beiden kritischen
    Fehler liegt eine Vorabmeldung bereit (`berichte/Vorabmeldung_kritische_Fehler.md`); sie ist vom Team zu versenden.
 4. Nach jeder Korrektur: zuerst `dotnet run --project TvZes.Werkzeuge -- nachtest FB-xx` für die betroffenen Fehlerberichte, danach `dotnet test TvZes.Tests`,
-   `dotnet run --project TvZes.Werkzeuge -- last gleichzeitig` und `dotnet run --project TvZes.Werkzeuge -- protokoll` als Regressionstest. Ein Probelauf des Nachtests vom 19.12.2026
+   `dotnet run --project TvZes.Werkzeuge -- last gleichzeitig` und `dotnet run --project TvZes.Werkzeuge -- protokoll` als Regressionstest. Ein Probelauf des Nachtests vom 20.12.2026
    (ohne gelieferte Korrektur) bestätigt FB-01 und FB-19 als weiterhin offen (`ergebnisse/nachtest/`).

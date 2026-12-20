@@ -3,7 +3,7 @@
 **An:** Auftraggeber (Geschäftsleitung) und Entwicklungsteam Tempus
 **Von:** Testteam TV-ZES (DM / MY / LG)
 **Testumgebung:** https://g06.ina3c.gbssg.ch · Frontend-Prüfsumme fe03e9264b4702ee · Stand 26.11.2026
-**Gefunden im Testlauf:** 19.12.2026 (Lauf 1 und Lauf 2, im Nachtest-Probelauf bestätigt)
+**Gefunden im Testlauf:** 19.12.2026 (Lauf 1 und Lauf 2), am 20.12.2026 mit der C#-Testsuite und im Nachtest-Probelauf bestätigt
 **Status:** Entwurf, Versand durch das Team
 
 > Diese Meldung geht vor dem Abschlussbericht hinaus, weil beide Fehler nach PH Tab. 20 «kritisch» sind und eine
