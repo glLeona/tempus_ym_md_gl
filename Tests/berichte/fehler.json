@@ -1,0 +1,379 @@
+[
+  {
+    "id": "FB-01",
+    "titel": "Feiertage werden nicht berücksichtigt: 25.12. hat Soll 8 h und wird als Ferientag angerechnet",
+    "schweregrad": "kritisch",
+    "prioritaet": "sofort",
+    "anforderung": "FA-AB-03, FA-AB-04 (Prio 1, Z2)",
+    "risiko": "RK-1",
+    "testfaelle": [
+      "TF-AB-03-01",
+      "TF-AB-04-01"
+    ],
+    "schritte": "1. Als TP-02 (olivia.zeller, 50 %) bzw. TP-01 anmelden. 2. Ferien 21.12.–27.12.2026 beantragen, als HR (TP-10) bewilligen. 3. Monatsauswertung Dezember öffnen, Tagesauswertung 25.12. und Gutschrift ablesen.",
+    "testdaten": "Wochenplan 480×5 (Vollzeit); Feiertag 25.12.2026 (Annahme A-05: gesetzliche Feiertage Kanton SG)",
+    "erwartet": "25.12. Soll 0; Ferien 21.–27.12. = 4 Tage, Gutschrift 1920 min; Wochensoll 21.–25.12. = 32 h",
+    "tatsaechlich": "25.12. Soll 480 min; Gutschrift 2400 min (5 Tage); Wochensoll 40 h. Tempus hat keinen Feiertagskalender (Tempus-PH F08).",
+    "folge": "Falsches Soll und falscher Saldo bei jeder Person in jedem Monat mit Feiertag → falsche Löhne/Saldi (Beispiel Tab. 20 «kritisch»).",
+    "workaround": "Kein gleichwertiger: HR müsste Feiertage pro Person als Abwesenheit erfassen; ergibt bei Ferien falsche Ferientage.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-02",
+    "titel": "Rolle Administration sieht und bearbeitet Personal-, Abrechnungs- und Gesundheitsdaten (Matrix F3, F5–F10)",
+    "schweregrad": "kritisch",
+    "prioritaet": "sofort",
+    "anforderung": "FA-BR-02, FA-BR-05 (Prio 1, Z3)",
+    "risiko": "RK-2",
+    "testfaelle": [
+      "TF-BR-02-03-R-AD",
+      "TF-BR-02-05-R-AD",
+      "TF-BR-02-06-R-AD",
+      "TF-BR-02-07-R-AD",
+      "TF-BR-02-08-R-AD",
+      "TF-BR-02-09-R-AD",
+      "TF-BR-02-10-R-AD"
+    ],
+    "schritte": "1. Als TP-11 (andrea.schmid, Administration) anmelden. 2. GET /api/state?person=2 (oder Personenauswahl), GET /api/hr/hours, /api/project-report aufrufen. 3. Pensum einer anderen Person festlegen, Monatsabschluss auslösen.",
+    "testdaten": "Person 2 (luca.meier), Monat 2026-11",
+    "erwartet": "Administration verwaltet nur Konten, Rollen, Projekte (Anhang B); kein Zugriff auf Arbeitszeiten, Saldi, Abwesenheitsgründe, Pensum, Abschluss anderer.",
+    "tatsaechlich": "Alle Anfragen erlaubt (HTTP 200 bzw. fachliche 400 nach bestandener Berechtigungsprüfung); Abwesenheitsart «Krankheit» anderer Personen sichtbar.",
+    "folge": "Unberechtigter Zugriff auf Personal- und Gesundheitsdaten (DSG).",
+    "workaround": "Organisatorisch: Admin-Rolle nur an HR vergeben – widerspricht der Rollentrennung.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-03",
+    "titel": "Personalbüro kann Buchungen anderer Personen nicht korrigieren; Pensum nicht durch HR änderbar",
+    "schweregrad": "hoch",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-ZE-06, FA-BR-02 F4/F9, FA-BR-07 (Prio 1, Z2/Z3)",
+    "risiko": "RK-1, RK-2",
+    "testfaelle": [
+      "TF-ZE-06-01",
+      "TF-BR-02-04-R-PB",
+      "TF-BR-02-09-R-PB"
+    ],
+    "schritte": "1. Als TP-10 (HR) anmelden. 2. PUT /api/entries/{id} auf eine Buchung von TP-19 bzw. im Dialog einer anderen Person «Ändern» suchen. 3. POST /api/people/2/plan (Pensum).",
+    "testdaten": "Buchung von luca.meier; Monat abgeschlossen bzw. offen",
+    "erwartet": "HR korrigiert fremde Buchungen (auch im abgeschlossenen Monat) mit Protokoll; HR verwaltet Pensum mit Gültig-ab.",
+    "tatsaechlich": "PUT → 400 «Buchung nicht gefunden.»; Pensum → 403 «Für diese Aktion fehlt die Berechtigung.» (nur Administration).",
+    "folge": "Korrekturprozess der Abrechnung nicht wie gefordert möglich.",
+    "workaround": "HR öffnet Monat wieder, Person korrigiert selbst, HR schliesst erneut ab; Pensum durch Administration.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-04",
+    "titel": "Änderungsprotokoll enthält keinen alten Wert und keine Begründung",
+    "schweregrad": "hoch",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-ZE-06 (Prio 1, Z2)",
+    "risiko": "RK-1",
+    "testfaelle": [
+      "TF-ZE-06-02"
+    ],
+    "schritte": "1. Als TP-01 Buchung 09:00–10:00 erfassen. 2. Auf 09:00–10:30 ändern. 3. Monatsauswertung → «Letzte Änderungen».",
+    "testdaten": "Notiz TVZES-ZE-06-02",
+    "erwartet": "Protokoll mit Zeitpunkt, Person, altem Wert (09:00–10:00), neuem Wert und Begründung.",
+    "tatsaechlich": "Nur «Arbeitszeit korrigiert · 09:00–10:30, 0 min Pause»; alter Wert und Begründung fehlen.",
+    "folge": "Korrekturen nicht nachvollziehbar (Revisionssicherheit).",
+    "workaround": "Keiner im System.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-05",
+    "titel": "Abwesenheitstypen Unfall, Militär/Zivildienst/Zivilschutz, übrige bezahlte Abwesenheit und Halbtage fehlen",
+    "schweregrad": "hoch",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-AB-01 (Prio 1, Z2)",
+    "risiko": "RK-1, RK-2",
+    "testfaelle": [
+      "TF-AB-01-01",
+      "TF-AB-01-02"
+    ],
+    "schritte": "1. Als TP-01 «Abwesenheit beantragen» öffnen bzw. POST /api/absences mit kind «Unfall». 2. Auswahl «Art» und Felder prüfen.",
+    "testdaten": "Arten laut PH; Halbtag 0,5 Tag",
+    "erwartet": "Alle fünf Typen ganz- oder halbtags erfassbar.",
+    "tatsaechlich": "400 «Abwesenheitsart unbekannt.»; vorhanden nur Ferien, Krankheit, Unbezahlter Urlaub, Sabbatical, Gleitzeitabbau; «Anträge gelten für ganze Tage».",
+    "folge": "Unfall/Militär lassen sich nicht korrekt abrechnen (Versicherung, EO); Halbtage nur mit falschen Hilfsbuchungen.",
+    "workaround": "Unfall als Krankheit, Militär als Ferien erfassen und extern vermerken (fehleranfällig).",
+    "status": "offen"
+  },
+  {
+    "id": "FB-20",
+    "titel": "Personalbüro kann keine Abwesenheiten (z. B. Krankheit) für andere Personen erfassen",
+    "schweregrad": "hoch",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-AB-07 (Prio 1, Z2)",
+    "risiko": "RK-1",
+    "testfaelle": [
+      "TF-AB-07-01"
+    ],
+    "schritte": "1. Als TP-10 (HR) anmelden, Person TP-19 wählen, Register «Abwesenheiten». 2. Schaltfläche «Abwesenheit beantragen» suchen. 3. Per API POST /api/absences?person=2 {kind:Krankheit}.",
+    "testdaten": "Krankheit 11.01.2027, Notiz TVZES-AB-07",
+    "erwartet": "HR erfasst, ändert und löscht Abwesenheiten aller Personen.",
+    "tatsaechlich": "Schaltfläche nur im eigenen Konto; API legt den Antrag immer für das HR-Konto selbst an (HTTP 204, bei TP-19 nichts gespeichert).",
+    "folge": "Krankmeldungen langzeitkranker oder abwesender Personen nicht erfassbar → Soll/Saldo falsch.",
+    "workaround": "Person beantragt selbst, HR bewilligt; bei Abwesenheit der Person nicht möglich.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-06",
+    "titel": "Keine Projektzuweisung: jede Person sieht und bebucht alle Projekte",
+    "schweregrad": "hoch",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-ZE-03 (Prio 1)",
+    "risiko": "RK-1",
+    "testfaelle": [
+      "TF-ZE-03-01"
+    ],
+    "schritte": "1. Als Admin Projekt «TV-ZES Testprojekt P4» anlegen (TP-01 nicht zugewiesen). 2. Als TP-01 «Zeit erfassen» öffnen. 3. Auf P4 buchen.",
+    "testdaten": "P4, TP-01",
+    "erwartet": "P4 erscheint nicht in der Auswahl; Buchung abgelehnt.",
+    "tatsaechlich": "P4 in der Auswahl, Buchung HTTP 204 (Tempus F16: alle buchen auf alle Projekte).",
+    "folge": "Fehlbuchungen auf fremde Projekte → falsche Projektabrechnung gegenüber Kunden.",
+    "workaround": "Kontrolle durch Projektleitung im Projektbericht.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-07",
+    "titel": "Kein Austrittsdatum und keine Kontodeaktivierung",
+    "schweregrad": "hoch",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-BR-07, FA-BR-08 (Prio 1, Z3), FA-AR-05 (Prio 2)",
+    "risiko": "RK-1, RK-2",
+    "testfaelle": [
+      "TF-AR-05-02",
+      "TF-BR-07-02",
+      "TF-BR-08-01"
+    ],
+    "schritte": "1. Als TP-11 «Verwaltung» → «Konto anlegen» öffnen. 2. Felder und Schaltflächen prüfen. 3. Personendaten über /api/state ansehen.",
+    "testdaten": "Austritt 15.11.2026 (Referenz Soll bis Austritt)",
+    "erwartet": "Austritt erfassbar, Soll endet am Austrittstag; Konto deaktivierbar, Anmeldung danach abgelehnt, Daten bleiben.",
+    "tatsaechlich": "Kein Feld Austritt, kein Ferienanspruch, keine Funktion Deaktivieren (nur Konto anlegen, Leitung zuweisen, Projekt anlegen, Pensum festlegen).",
+    "folge": "Ausgetretene behalten Zugang; Soll läuft nach Austritt weiter → falscher Schlusssaldo.",
+    "workaround": "Pensum ab Austritt auf 0 setzen (Admin); Zugang durch Passwortwechsel nur mit Wissen des alten Passworts – kein echter Workaround.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-08",
+    "titel": "Last: Anmeldungen schlagen mit HTTP 503 fehl, Speichern bei Spitzenlast p95 > 11 s",
+    "schweregrad": "hoch",
+    "prioritaet": "vor Einführung",
+    "anforderung": "NFA-ZU-02 (Prio 1); Antwortzeit unter Spitzenlast über der 2-s-Grenze (das Abnahmekriterium von LE-01, die 60-min-Dauerlast, ist erfüllt)",
+    "risiko": "RK-3",
+    "testfaelle": [
+      "TF-ZU-02-01"
+    ],
+    "schritte": "npm run last:gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig).",
+    "testdaten": "50 Konten aus testdaten/lastkonten.json, Tag 13.12.2026, Notiz TVZES-LAST",
+    "erwartet": "Alle 50 angemeldet; 500 Einträge; p95 ≤ 2 s.",
+    "tatsaechlich": "2 Anmeldungen HTTP 503 «Datenbank momentan nicht verfügbar»; Anmeldung aller 29 s; 480/480 gesendete Einträge korrekt gespeichert (keine Verluste/Duplikate), aber Speichern Median 10,9 s, p95 11,2 s.",
+    "folge": "Am Monatsende abgewiesene Anmeldungen und lange Wartezeiten.",
+    "workaround": "Erneut versuchen (Meldung fordert dazu auf).",
+    "status": "offen"
+  },
+  {
+    "id": "FB-09",
+    "titel": "Gleichzeitige Bearbeitung: spätere Sitzung überschreibt Änderung ohne Hinweis (Lost Update)",
+    "schweregrad": "mittel",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-VA-09 (Prio 2)",
+    "risiko": "RK-3",
+    "testfaelle": [
+      "TF-VA-09-01"
+    ],
+    "schritte": "1. TP-01 in zwei Sitzungen (PC, Smartphone) anmelden, dieselbe Buchung laden. 2. PC speichert 18:00–19:30. 3. Smartphone speichert seinen alten Stand mit anderer Notiz.",
+    "testdaten": "Notiz TVZES-VA-09",
+    "erwartet": "Konflikthinweis, keine stille Überschreibung.",
+    "tatsaechlich": "Beide 204; Endstand 18:00–19:00 (PC-Änderung verloren).",
+    "folge": "Unbemerkter Datenverlust.",
+    "workaround": "Nur auf einem Gerät gleichzeitig arbeiten.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-10",
+    "titel": "Verbindungsabbruch zeigt «Failed to fetch» statt verständlicher Meldung",
+    "schweregrad": "mittel",
+    "prioritaet": "vor Einführung",
+    "anforderung": "NFA-ZU-03, FA-VA-06 (Prio 1)",
+    "risiko": "RK-3",
+    "testfaelle": [
+      "TF-ZU-03-01"
+    ],
+    "schritte": "1. Als Geräte-Konto anmelden, «Zeit erfassen» ausfüllen. 2. Netzwerk trennen (Flugmodus). 3. «Speichern».",
+    "testdaten": "Notiz TVZES-ZU-03-01",
+    "erwartet": "Deutsche Meldung mit Ursache und Hinweis; Eingaben bleiben; kein Teil-/Doppeleintrag.",
+    "tatsaechlich": "Meldung «Failed to fetch» (englischer Browsertext). Eingaben bleiben, kein Eintrag; nach Wiederverbindung genau 1 Eintrag (Integrität erfüllt, Meldung nicht).",
+    "folge": "Unterwegs unverständlich, ob gespeichert wurde.",
+    "workaround": "Nach Wiederverbindung Liste prüfen.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-11",
+    "titel": "Fehlermeldungen nennen das Feld nicht; Pause als Text liefert leere Fehlermeldung",
+    "schweregrad": "mittel",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-VA-01, FA-VA-04, FA-VA-06 (Prio 1)",
+    "risiko": "RK-4",
+    "testfaelle": [
+      "TF-VA-01-01",
+      "TF-VA-04-01"
+    ],
+    "schritte": "POST /api/entries ohne Beginn bzw. ohne Ende; mit pause = \"abc\".",
+    "testdaten": "TP-01, freier Werktag",
+    "erwartet": "Meldung nennt Feld (Beginn/Ende/Pause), Ursache und Korrekturhinweis.",
+    "tatsaechlich": "Beginn/Ende fehlen: beide «Zeit bitte als HH:mm eingeben.» (Feld nicht genannt); Pause Text: HTTP 400 ohne Inhalt. Speichern wird korrekt verhindert.",
+    "folge": "Bedienung erschwert (Beispiel Tab. 20 «mittel»).",
+    "workaround": "In der Oberfläche verhindert das Zahlenfeld Text.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-12",
+    "titel": "Smartphone (360 px): Schaltflächen «Ändern»/«Löschen» ausserhalb des sichtbaren Bereichs",
+    "schweregrad": "mittel",
+    "prioritaet": "vor Einführung",
+    "anforderung": "NFA-KO-02 (Prio 1)",
+    "risiko": "–",
+    "testfaelle": [
+      "TF-KO-02-01"
+    ],
+    "schritte": "1. Fensterbreite 360 px. 2. «Arbeitszeiten» öffnen. 3. Position der Zeilen-Schaltflächen prüfen.",
+    "testdaten": "Buchung TVZES-KO-02",
+    "erwartet": "Alle Bedienelemente ohne horizontales Scrollen erreichbar.",
+    "tatsaechlich": "Seite selbst 360 px, aber Tabelle scrollt intern: «Ändern» bei x 551–609 px, «Löschen» bei 614–676 px.",
+    "folge": "Unterwegs nur mit seitlichem Wischen in der Tabelle bedienbar.",
+    "workaround": "Tabelle seitlich wischen oder Gerät quer halten.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-13",
+    "titel": "Gleichnamige Personen in HR-Auswahl und HR-Export nicht unterscheidbar",
+    "schweregrad": "hoch",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-AR-10 (Prio 2), Q04",
+    "risiko": "RK-1",
+    "testfaelle": [
+      "TF-AR-10-01",
+      "TF-AR-10-02"
+    ],
+    "schritte": "1. Als TP-10 anmelden. 2. Auswahl «Person» öffnen. 3. Personalbüro → «Stundenliste als CSV».",
+    "testdaten": "Martina Müller (martina.mueller / martina.mueller2), Stefan Meier (stefan.meier / stefan.meier2)",
+    "erwartet": "Eindeutige Kennung (Login oder Personalnummer) in Auswahl und Export.",
+    "tatsaechlich": "Je zwei identische Einträge «Martina Müller» und «Stefan Meier»; CSV enthält nur den Namen. Werte selbst stimmen mit der API überein (0 Abweichungen).",
+    "folge": "Risiko, Stunden/Lohn der falschen Person zuzuordnen.",
+    "workaround": "Reihenfolge/ID abgleichen (fehleranfällig).",
+    "status": "offen"
+  },
+  {
+    "id": "FB-14",
+    "titel": "Sitzung läuft 12 h statt 30 min Inaktivität; Sperre erst nach 10 statt 5 Fehlversuchen",
+    "schweregrad": "mittel",
+    "prioritaet": "vor Einführung",
+    "anforderung": "NFA-SI-02, NFA-SI-03 (Prio 2)",
+    "risiko": "RK-2",
+    "testfaelle": [
+      "TF-SI-02-01",
+      "TF-SI-03-01"
+    ],
+    "schritte": "1. Anmelden, Set-Cookie prüfen. 2. TP-16: 5 falsche Passwörter, dann richtiges.",
+    "testdaten": "TP-16 eva.hartmann",
+    "erwartet": "Ablauf nach 30 min Inaktivität; Sperre nach 5 Fehlversuchen.",
+    "tatsaechlich": "max-age=43200 (12 h, absolut); 6. Versuch erfolgreich (204), Sperre erst nach 10.",
+    "folge": "Offene Sitzung an geteilten Geräten; mehr Rateversuche.",
+    "workaround": "Abmelden schulen.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-15",
+    "titel": "Keine Warnung bei Verstössen gegen das Arbeitsgesetz (Ruhezeit, 45-h-Woche)",
+    "schweregrad": "mittel",
+    "prioritaet": "später",
+    "anforderung": "FA-VA-08 (Prio 2)",
+    "risiko": "–",
+    "testfaelle": [
+      "TF-VA-08-01"
+    ],
+    "schritte": "TP-01 bucht Tag 1 bis 23:00 und Tag 2 ab 06:00.",
+    "testdaten": "Ruhezeit 7 h",
+    "erwartet": "Warnhinweis Ruhezeit < 11 h.",
+    "tatsaechlich": "Beide gespeichert (204), keine Warnung.",
+    "folge": "Verstösse bleiben unbemerkt.",
+    "workaround": "Manuelle Kontrolle HR.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-16",
+    "titel": "Abwesenheit kann an einem Tag mit Arbeitsbuchung nicht bewilligt werden",
+    "schweregrad": "mittel",
+    "prioritaet": "später",
+    "anforderung": "FA-AB-05 (Prio 2)",
+    "risiko": "RK-1",
+    "testfaelle": [
+      "TF-AB-05-01"
+    ],
+    "schritte": "TP-01 bucht 08:00–12:00 und beantragt am selben Tag Ferien; HR bewilligt.",
+    "testdaten": "freier Werktag",
+    "erwartet": "Arbeit und Abwesenheit werden zusammengezählt.",
+    "tatsaechlich": "400 «Im Zeitraum bestehen Arbeitsbuchungen …».",
+    "folge": "Halbtagsabwesenheit mit Arbeit nicht abbildbar (vgl. FB-05).",
+    "workaround": "Gleitzeitabbau/keine Abwesenheit erfassen.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-17",
+    "titel": "Fehlende Funktionen Prio 2: Ferienguthaben, Wochenübersicht, Export Projektauswertung",
+    "schweregrad": "mittel",
+    "prioritaet": "später",
+    "anforderung": "FA-AB-06, FA-ZE-07, FA-PA-04 (Prio 2)",
+    "risiko": "–",
+    "testfaelle": [
+      "TF-AB-06-01",
+      "TF-ZE-07-01",
+      "TF-PA-04-01"
+    ],
+    "schritte": "Ansichten Übersicht, Arbeitszeiten, Abwesenheiten, Monatsauswertung, Projektstunden durchsehen.",
+    "testdaten": "TP-01, Gerätekonto, TP-08",
+    "erwartet": "Ferienguthaben (Anspruch/bezogen/Rest), Wochenansicht, CSV/Excel-Export der Projektauswertung.",
+    "tatsaechlich": "Nicht vorhanden (nur Tagesauswertung je Monat; Projektstunden ohne Export).",
+    "folge": "Zusatzaufwand HR/PL.",
+    "workaround": "Monats-CSV der Person, Projektzahlen manuell übertragen.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-18",
+    "titel": "Softwareversion in der Anwendung nicht ablesbar",
+    "schweregrad": "gering",
+    "prioritaet": "später",
+    "anforderung": "NFA-WA-01 (Prio 2)",
+    "risiko": "RK-4",
+    "testfaelle": [
+      "TF-WA-01-01"
+    ],
+    "schritte": "Anmeldeseite und Anwendung nach Versionsangabe durchsuchen.",
+    "testdaten": "–",
+    "erwartet": "Version und Build-Datum sichtbar.",
+    "tatsaechlich": "Keine Angabe; Version 1.1.0 nur aus dem Hersteller-Pflichtenheft bekannt (Protokoll nutzt Last-Modified und Hash der Dateien).",
+    "folge": "Protokolle nicht eindeutig einer Version zuordenbar.",
+    "workaround": "Hash der Frontenddateien protokollieren (umgesetzt).",
+    "status": "offen"
+  },
+  {
+    "id": "FB-19",
+    "titel": "Projektleitung sieht nicht, wer aus dem Projekt abwesend ist (Matrix F7 «nur abwesend»)",
+    "schweregrad": "mittel",
+    "prioritaet": "vor Einführung",
+    "anforderung": "FA-BR-02 F7 (Prio 1, Z3)",
+    "risiko": "RK-2",
+    "testfaelle": [
+      "TF-BR-02-07-R-PL"
+    ],
+    "schritte": "1. Als TP-06 (samira.frei, PL Kundenportal) anmelden. 2. GET /api/state?person=<Projektmitarbeiter> bzw. Projektstunden öffnen.",
+    "testdaten": "Ferien einer Person mit Buchungen auf Kundenportal",
+    "erwartet": "PL sieht für Personen der eigenen Projekte den Status «abwesend» (ohne Grund).",
+    "tatsaechlich": "state?person → 403; Projektbericht enthält keine Abwesenheitsangaben.",
+    "folge": "Einsatzplanung ohne Abwesenheitsinformation; kein Datenschutzproblem (restriktiver als gefordert).",
+    "workaround": "Abwesenheiten bei HR erfragen.",
+    "status": "offen"
+  }
+]

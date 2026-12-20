@@ -1,0 +1,27 @@
+{
+  "name": "tests",
+  "version": "1.0.0",
+  "description": "TV-ZES Testautomatisierung für Tempus",
+  "scripts": {
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=buero-edge --project=homeoffice-chrome --project=unterwegs-iphone",
+    "test:firefox": "node tools/mit-firefox.js --project=stichprobe-firefox",
+    "test": "playwright test",
+    "last:gleichzeitig": "node last/lasttest.mjs gleichzeitig",
+    "last:auswertung": "node last/lasttest.mjs auswertung",
+    "last:dauer": "node last/lasttest.mjs dauer",
+    "last:kurz": "node last/lasttest.mjs kurz --minuten=5",
+    "aufraeumen": "node tools/aufraeumen.js",
+    "protokoll": "node tools/protokoll.js && node tools/schwaerzen.js",
+    "schwaerzen": "node tools/schwaerzen.js",
+    "nachtest": "node tools/nachtest.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "exceljs": "^4.4.0"
+  },
+  "type": "module"
+}

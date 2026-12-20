@@ -1,0 +1,201 @@
+# Abschlussbericht TV-ZES: Test des Zeiterfassungssystems Tempus
+
+| | |
+|---|---|
+| Projekt | TV-ZES, Testvorhaben Zeiterfassungssystem LME AG (M306/M450) |
+| Team | Davina Melzer (DM), Merve Yigit (MY), Leona Glanzmann (LG) |
+| Testbasis | Pflichtenheft TV-ZES-P2-PH v1.2 (71 FA/NFA, davon 47 Prio 1), Projektauftrag v1.0, Testkonzept v0.2 |
+| Testobjekt | Tempus 1.1.0 (Frontend-Stand 26.11.2026, tempus.js-Hash `fe03e9264b4702ee`), Testumgebung `https://g06.ina3c.gbssg.ch` |
+| Testzeitraum | 19.12.2026: Lauf 1 (20:34), Dauerlast (19:47–20:47 UTC), Lauf 2 (21:48, Grundlage dieses Berichts). Server-Datum «heute» = 19.12.2026 |
+| Stand | Entwurf zur Durchsicht durch das Team, vor der Abgabe am 12.01.2027 |
+
+## 1 Empfehlung auf einen Blick
+
+> **Keine Freigabe** (PH Tab. 21).
+>
+> Mehrere Prio-1-Anforderungen zu Abrechnung (Z2) und Berechtigungen (Z3) sind nicht erfüllt. Zwei Fehler sind
+> «kritisch»: Feiertage werden nicht berücksichtigt (FB-01), und die Rolle Administration greift auf Personal- und
+> Gesundheitsdaten zu (FB-02). Ausserdem sind drei Prio-1-Testfälle noch nicht durchgeführt (NFA-IF-01, NFA-RE-02, echte
+> Smartphones). Schon eine dieser Bedingungen schliesst die Freigabe aus.
+
+Der Berechnungskern ist dagegen belastbar. Soll bei Teilzeit, Pensumwechsel, Eintritt, Gleitzeitsaldo über drei Monate,
+minutengenaue Summen, Monatsabschluss und Lohnblatt stimmen alle auf die Minute mit unserer unabhängigen
+Referenzrechnung überein. Unter Last gingen keine Daten verloren. Die Abweichungen liegen fast alle bei Funktionen, die
+Tempus laut Hersteller-Pflichtenheft bewusst nicht anbietet (kein Feiertagskalender F08, keine Projektzuweisung F16,
+Sitzung 12 h Q01). Unser Pflichtenheft fordert sie aber.
+
+## 2 Ergebnisse nach Testbereich
+
+| Bereich | Durchführungen | bestanden | nicht bestanden | nicht anwendbar¹ | Kernaussage |
+|---|---|---|---|---|---|
+| TB-1 Abrechnung, Abwesenheiten, Lohn, Projektsummen | 36 | 15 | 11 | 10 | Berechnungen korrekt. Feiertage, Abwesenheitstypen, HR-Korrektur und Austritt fehlen. |
+| TB-2 Berechtigungen, Datenschutz | 89 | 68 | 15 | 6 | MA, PL und EL wie gefordert. Admin hat zu viele Rechte, HR zu wenige. |
+| TB-3 Zeiterfassung, drei Umgebungen | 35 | 17 | 14 | 4 | Erfassen, Ändern und Löschen in Edge, Chrome und Smartphone-Emulation in Ordnung. Meldungen, 360 px und Projektzuweisung mangelhaft. |
+| TB-4 Last und Integrität | 3 | 2 | 1 | 0 | Keine Datenverluste, Dauerlast 60 min stabil. Spitzenlast: HTTP 503 und p95 11 s. |
+| **Total** | **163** | **102** | **41** | **20** | 0 blockiert, 0 nicht ausgeführt |
+
+¹ Testfälle, die nur in einer Umgebung laufen (z. B. Funktionsumfang nur in Edge, Verbindungsverlust nur unterwegs).
+
+Das vollständige Protokoll je Durchführung (Version, Umgebung, Soll, Ist, Status, Beleg) steht in
+`ergebnisse/Testprotokoll.md|.csv` und `ergebnisse/TV-ZES_Testfaelle_und_Protokoll.xlsx`. Die Belege (Screenshots,
+Traces, Exportdatei) liegen in `ergebnisse/html-report`.
+
+Lauf 2 hat Lauf 1 Testfall für Testfall bestätigt (gleiche Abweichungen). Neu dazu kam nur TF-AB-07-01, der nach Lauf 1 ergänzt wurde. Die Ergebnisse sind damit reproduzierbar.
+
+## 3 Abdeckung der Anforderungen
+
+| Prio | Anforderungen | erfüllt | nicht erfüllt | nicht getestet / nicht ausgeführt |
+|---|---|---|---|---|
+| 1 | 47 | 29 | 16 | 2 (NFA-IF-01, NFA-RE-02) |
+| 2 | 19 | 5 | 11 | 3 (NFA-IF-02, NFA-KO-03, NFA-ZU-04) |
+| 3 | 5 | 0 | 0 | 5 (Nicht-Ziel NZ-2) |
+
+**Nicht erfüllte Prio-1-Anforderungen**
+
+| Anforderung | Ziel | Fehler | Kurzbeschreibung |
+|---|---|---|---|
+| FA-AB-03, FA-AB-04 | Z2 | FB-01 kritisch | 25.12. hat 8 h Soll und wird als Ferientag angerechnet |
+| FA-BR-02, FA-BR-05 | Z3 | FB-02 kritisch | Admin sieht Arbeitszeiten, Saldi, Krankheit; setzt Pensum, schliesst Monate ab |
+| FA-BR-02 (F4, F9), FA-ZE-06 | Z2/Z3 | FB-03 hoch | HR kann fremde Buchungen nicht korrigieren und das Pensum nicht ändern |
+| FA-ZE-06 | Z2 | FB-04 hoch | Änderungsprotokoll ohne alten Wert und ohne Begründung |
+| FA-AB-01 | Z2 | FB-05 hoch | Unfall, Militär/ZS, übrige bezahlte Abwesenheit, Halbtage fehlen |
+| FA-AB-07 | Z2 | FB-20 hoch | HR kann keine Abwesenheiten für andere erfassen |
+| FA-ZE-03 | Z1 | FB-06 hoch | Alle Projekte für alle buchbar |
+| FA-BR-07, FA-BR-08 | Z3 | FB-07 hoch | Kein Austritt, kein Ferienanspruch, keine Kontodeaktivierung |
+| FA-BR-02 (F7 PL) | Z3 | FB-19 mittel | PL sieht nicht, wer abwesend ist |
+| NFA-ZU-02 | Z6 | FB-08 hoch | Gleichzeitige Anmeldung: 2 × HTTP 503; Speichern unter Spitzenlast p95 11 s |
+| NFA-ZU-03, FA-VA-06 | Z1 | FB-10 mittel | Verbindungsabbruch: Meldung «Failed to fetch» |
+| FA-VA-01, FA-VA-04, FA-VA-06 | Z1 | FB-11 mittel | Meldungen nennen das Feld nicht; Pause als Text ergibt leere Meldung |
+| NFA-KO-02 | Z1 | FB-12 mittel | 360 px: «Ändern»/«Löschen» nur mit seitlichem Scrollen erreichbar |
+
+**Nicht getestete Prio-1-Anforderungen:** NFA-IF-01 (Erfassung ≤ 1 min, braucht Testpersonen) und NFA-RE-02 (Aufbewahrung
+5 Jahre, braucht Betreiberangaben). Beide sind als wiederholbare manuelle Testfälle vorbereitet
+(`berichte/Manuelle_Testfaelle.md`).
+
+## 4 Bewertung und Empfehlung je Risiko
+
+### RK-1 Falsche Soll-, Ist- oder Saldowerte (RZ 9) → **nicht freigeben**
+
+*Geprüft:* alle 50 Personen × Okt–Dez gegen das unabhängige Orakel (Wochenplan, Abwesenheiten, Buchungen), Teilzeit 50 %
+und 60 %, Pensumwechsel am 16.11., Eintritt am 16.11., Anfangssaldo, 20 Buchungen mit ungeraden Minuten, Korrektur
+mit Nachführung von Projektsumme und Saldo, Monatsabschluss mit Sperre und Wiederöffnen, Lohnblatt (Abnahmebeispiel CHF
+225.00) und ungültige Beträge.
+
+*Ergebnis:* Der Berechnungskern ist fehlerfrei (0 Minuten Abweichung). Falsche Werte entstehen jedoch fachlich: Feiertage
+haben Soll (FB-01), Ferien werden über Feiertage angerechnet, Austritte lassen sich nicht abbilden (FB-07), Unfall- und
+Militärabsenzen fehlen (FB-05), und Krankmeldungen kann HR nicht stellvertretend erfassen (FB-20). Gleichnamige Personen
+sind im HR-Export nicht unterscheidbar (FB-13), es droht also eine Lohnzuordnung zur falschen Person.
+
+*Empfehlung:* Feiertagskalender (mindestens Kanton SG) und Austrittsdatum **vor** der Einführung nachrüsten, danach
+TB-1 als Regressionstest wiederholen (`npm run test:api`, ca. 7 min). Bis dahin keine Abrechnung über Tempus.
+
+### RK-2 Unberechtigter Zugriff, Gesundheitsdaten (RZ 6) → **nicht freigeben**
+
+*Geprüft:* alle 60 Zellen der Matrix (12 Funktionen × 5 Rollen) positiv und negativ über die Schnittstelle, URL- und
+ID-Manipulation, Sichtbarkeit von «Krankheit», Sitzungscookie (HttpOnly, Secure, SameSite=Strict),
+Sicherheitskopfzeilen, CSRF-Schutz (X-Tempus, Origin), HTTPS, Anmeldesperre, Passwortwechsel, Zurück-Taste nach dem
+Abmelden, keine Standortdaten.
+
+*Ergebnis:* Für Mitarbeitende, Projektleitung und Entwicklungsleitung sind die Rechte korrekt umgesetzt. Manipulierte
+IDs werden abgewiesen, und Krankheit bleibt vor MA/PL/EL verborgen. Die Rolle Administration verletzt die Rollentrennung
+aber in 7 Matrixzellen (FB-02, kritisch). HR fehlen dagegen Rechte, die die Rolle braucht (FB-03). Die Sitzung läuft 12 h
+statt 30 min Inaktivität, und gesperrt wird erst nach 10 statt 5 Fehlversuchen (FB-14).
+
+*Empfehlung:* Admin-Rechte auf Konten/Rollen/Projekte beschränken und HR-Rechte ergänzen, danach TB-2 wiederholen
+(`npx playwright test -g "TF-BR|TF-SI"`). Vor dem Produktivbetrieb einen separaten Penetrationstest durchführen (NZ-1).
+
+### RK-3 Langsame Antworten oder Datenverlust bei Monatsend-Last (RZ 6) → **Freigabe mit Auflagen** (für diesen Bereich)
+
+*Geprüft (Node-Skript statt JMeter):* 50 Benutzer melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig.
+Dazu ein Wettlauf mit 10 überlappenden Buchungen derselben Person, Auswertungen (HR-Stundenliste, Projektbericht) mit 5
+parallelen Abfragen × 5 Runden und eine Dauerlast von 60 min mit 50 Benutzern (Anmelden, Übersicht, Buchen, Löschen,
+Denkzeit 5–15 s).
+
+*Ergebnis:*
+
+| Messung | Ergebnis | Soll | Bewertung |
+|---|---|---|---|
+| Datenintegrität 50 × 10 gleichzeitig | 480/480 gesendete Einträge korrekt, 0 falsch, 0 Duplikate | 500 vollständig | **nicht erfüllt**: 2 Konten wegen HTTP 503 nicht angemeldet |
+| Wettlauf 10 überlappende Buchungen | 1 gespeichert, 9 abgewiesen | ≤ 1 | erfüllt |
+| Speichern unter Spitzenlast | Median 10,9 s, p95 11,2 s | p95 ≤ 2 s | nicht erfüllt |
+| Auswertungen (5 parallel) | HR-Stundenliste max 1,4 s · Projektbericht max 1,4 s (je 25 Abfragen, 0 Fehler) | ≤ 5 s | erfüllt |
+| Dauerlast 60 min | 60,2 min, 50 Benutzer, 51 126 Anfragen, 0 Fehler, p95 gesamt 0,81 s (Anmeldung 1,69 s · Übersicht 0,89 s · Buchen 0,20 s · Löschen 0,17 s), max 5,1 s | p95 ≤ 2 s, Fehler < 1 % | erfüllt² |
+
+² Bei der ersten Auswertung hat das Skript die Antwort «204 – gespeichert ohne Inhalt» beim Buchen als Fehler gezählt (Fehlerquote 32,25 %). Das liess sich eindeutig korrigieren: Die Fehlerzahl war genau gleich der Zahl der Buchungen (16 486), und jede dieser Buchungen wurde danach gefunden und gelöscht, war also gespeichert. Andere Fehler oder Ausnahmen gab es nicht. Skript und Ergebnisdatei sind korrigiert, die Herleitung steht in `ergebnisse/last-dauer.json` (Feld `korrektur`). Beim nächsten Lauf misst das korrigierte Skript direkt.
+
+*Empfehlung:* Unter realistischer Dauerlast (Denkzeit) erfüllt Tempus NFA-LE-01 und NFA-ZU-01 deutlich. Die gleichzeitige Spitze (500 Schreibvorgänge innert 1 s) ist schärfer als der reale Monatsabschluss. Die
+SQLite-Datenbank serialisiert Schreibzugriffe, und die PBKDF2-Anmeldung ist bewusst rechenintensiv. Auflagen: (1) Die
+Meldung «Datenbank momentan nicht verfügbar» darf im Betrieb nicht auftreten; dazu sind Wartezeit/Retry im Server
+anzupassen. (2) Messung auf der Produktivhardware wiederholen (`npm run last:gleichzeitig`, `npm run last:dauer`).
+
+### RK-4 Unklare Anforderungen (RZ 6) → **Klärung mit dem Auftraggeber vor dem nächsten Testzyklus**
+
+* **F-1 (Sollzeit):** Annahme A-04 (42 h/Woche, 8 h 24 min/Tag) ist durch das Tempus-Pflichtenheft F07 überholt. Tempus
+  rechnet mit dem hinterlegten Wochenplan (40 h = 100 %). Alle Referenzwerte (`testdaten/referenzwerte.json`) beruhen
+  auf dem Wochenplan. **Das Personalbüro muss das bestätigen**, sonst sind alle Sollwerte neu zu rechnen.
+* **F-3 (Feiertage):** Annahme A-05 (gesetzliche Feiertage Kanton SG, keine halben Tage) ist bisher nicht bestätigt.
+* Viele Abweichungen sind dokumentierte Produktentscheide des Herstellers (F08, F16, Q01). Der Auftraggeber muss
+  entscheiden, ob unser Pflichtenheft gilt (dann sind es Fehler) oder ob er die Anforderungen zurücknimmt (dann
+  Change Request im Pflichtenheft). Erst danach lässt sich die Freigabe neu beurteilen.
+* Die Softwareversion ist in der Anwendung nicht ablesbar (FB-18). Wir haben die Version deshalb über Datei-Hash und
+  Last-Modified protokolliert.
+
+## 5 Offene Fehler nach Schweregrad
+
+| Schweregrad | Anzahl | Fehler |
+|---|---|---|
+| kritisch | 2 | FB-01, FB-02 |
+| hoch | 8 | FB-03, FB-04, FB-05, FB-06, FB-07, FB-08, FB-13, FB-20 |
+| mittel | 9 | FB-09, FB-10, FB-11, FB-12, FB-14, FB-15, FB-16, FB-17, FB-19 |
+| gering | 1 | FB-18 |
+
+Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und Beleg stehen in
+`berichte/Fehlerberichte.md`.
+
+## 6 Nicht getestete Bereiche und Restrisiken
+
+| Bereich | Grund | Restrisiko / nächster Schritt |
+|---|---|---|
+| Echte Smartphones (iOS/Safari, Android/Chrome) | Windows-Sicherheit blockiert Playwright-WebKit/-Firefox; geprüft mit Chrome-Emulation iPhone 13 | Darstellungsfehler in Safari möglich → TF-KO-01-02 manuell |
+| Firefox-Stichprobe (NFA-KO-03) | wie oben | `npm run test:firefox` auf anderem Rechner |
+| VPN im Homeoffice | kein VPN in der Testumgebung | Latenz-/Proxyeffekte ungeprüft |
+| Bedienbarkeit (NFA-IF-01/02) | braucht Testpersonen | manuelle Testfälle vorbereitet |
+| Aufbewahrung 5 Jahre (NFA-RE-02) | braucht Betreiberangaben | Interview/Dokumentenprüfung |
+| Automatische Abmeldung (NFA-ZU-04) | Prio 2, aus Zeitgründen | manueller Testfall vorbereitet |
+| Über Mitternacht, Zeitumstellung | Tempus lässt nur Buchungen innerhalb eines Tages zu (F05) | Arbeitsmodell der Nachtschicht klären |
+| Penetrationstest, SQL-Injection | Nicht-Ziel NZ-1 | separater Auftrag vor Produktivbetrieb |
+| Prio-3-Anforderungen | Nicht-Ziel NZ-2 | – |
+| Testumgebung ≠ Produktion | gleiche Software, Hardware unbekannt | Lastwerte auf Produktivhardware wiederholen |
+
+## 7 Abweichungen vom Testkonzept
+
+1. **Werkzeug Lasttest:** Auf dem Testrechner ist kein Java installiert, deshalb gibt es kein JMeter. Das Lastprofil aus TK
+   5.4 ist als Node-Skript `last/lasttest.mjs` umgesetzt (gleiche Benutzerzahl, Dauer, Kennzahlen p95 und Fehlerquote).
+   Die Ergebnisse liegen als JSON/MD vor.
+2. **Automatisierungsgrad:** Das TK sieht vor allem manuelle Systemtests vor. Wir haben die wiederholbaren Prio-1-Fälle
+   automatisiert (Playwright). Damit kann jeder Testfall als Regressionstest erneut laufen, und jede Durchführung
+   protokolliert Soll und Ist. Was nicht automatisierbar ist, steht als manueller Testfall bereit.
+3. **Smartphone:** Statt WebKit läuft die Smartphone-Emulation von Chrome (siehe Kapitel 6).
+4. **Nicht löschbare Testdaten:** Tempus kennt kein Löschen von Personen und Projekten. Die Konten `tvzes.eintritt` und
+   `tvzes.lohn` sowie das Projekt «TV-ZES Testprojekt P4» bleiben deshalb in der Testumgebung. Die HR-Stundenliste zeigt
+   dadurch 51 bzw. 52 statt 50 Personen.
+
+## 8 Vorkommnis während der Durchführung
+
+Am 19.12.2026 um 20:04 hat eine erste Version unseres Aufräumskripts die Projektleitung von «Interne Weiterbildung»
+irrtümlich auf Mara Vogel gesetzt. Grund waren fest einprogrammierte Zuordnungen aus der lokalen Demo-Datenbank. Wir haben
+die Leitung sofort auf Rafael Costa zurückgestellt. Weil Tempus im Protokoll nur den neuen Wert festhält (vgl. FB-04),
+lässt sich der ursprüngliche Wert nicht belegen. Rafael Costa ist die plausibelste Annahme, denn er ist die zusätzliche
+Projektleitung im Server-Ausgangsstand. **Der Wert ist mit der Lehrperson zu bestätigen.** Das Skript liest den
+Ausgangsstand inzwischen aus `testdaten/ausgangsstand.json`. Andere Daten waren nicht betroffen: Alle eigenen Testdaten
+tragen die Bemerkung `TVZES…` und werden vor und nach jedem Lauf entfernt.
+
+## 9 Nächste Schritte
+
+1. Auftraggeber: Entscheid zu F-1, F-3 und den Herstellerabweichungen (Kapitel 4, RK-4), Projektleitung P3 bestätigen.
+2. Team: manuelle Testfälle (Bedienbarkeit, echte Smartphones, Aufbewahrung) im 2. Zyklus bis 08.01.2027 durchführen.
+3. Entwicklungsteam: FB-01 und FB-02 «sofort», die übrigen «hoch» vor der Einführung beheben. Für die beiden kritischen
+   Fehler liegt eine Vorabmeldung bereit (`berichte/Vorabmeldung_kritische_Fehler.md`); sie ist vom Team zu versenden.
+4. Nach jeder Korrektur: zuerst `npm run nachtest -- FB-xx` für die betroffenen Fehlerberichte, danach `npm test`,
+   `npm run last:gleichzeitig` und `npm run protokoll` als Regressionstest. Ein Probelauf des Nachtests vom 19.12.2026
+   (ohne gelieferte Korrektur) bestätigt FB-01 und FB-19 als weiterhin offen (`ergebnisse/nachtest/`).
