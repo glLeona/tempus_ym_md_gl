@@ -166,7 +166,10 @@ async function dauer(minuten = Number(arg("minuten", ZIEL.dauer_min ?? 60))) {
   return { ...r0(erg), fehlerquoteProzent: erg.fehlerquoteProzent, minutenTatsaechlich: Math.round(erg.minutenTatsaechlich * 10) / 10 };
 }
 
+// Verfehlte Lastkriterien zählen, damit der Lauf mit Exit-Code 1 endet (sonst wäre ein verfehltes Soll nirgends rot).
+let nichtErfuellt = 0;
 function speichern(erg) {
+  nichtErfuellt += Object.values(erg.bewertung).filter((ok) => !ok).length;
   fs.writeFileSync(path.join(OUT, `last-${erg.phase}.json`), JSON.stringify(erg, null, 2));
   const zeilen = [`# Lasttest Phase «${erg.phase}» (${erg.zeitpunkt})`, "", "| Kriterium | Ergebnis |", "|---|---|", ...Object.entries(erg.bewertung).map(([k, v]) => `| ${k} | ${v ? "erfüllt" : "**nicht erfüllt**"} |`), "", "```json", JSON.stringify({ ...erg, verlauf: undefined }, null, 2), "```", ""];
   fs.writeFileSync(path.join(OUT, `last-${erg.phase}.md`), zeilen.join("\n"));
@@ -177,3 +180,7 @@ const phase = process.argv[2] ?? "kurz";
 const plan = { gleichzeitig: [gleichzeitig], auswertung: [auswertung], dauer: [() => dauer()], kurz: [gleichzeitig, auswertung, () => dauer(Number(arg("minuten", 5)))] }[phase];
 if (!plan) { console.error("Phase unbekannt: " + phase); process.exit(2); }
 for (const f of plan) speichern(await f());
+if (nichtErfuellt) {
+  console.error(`\n${nichtErfuellt} Lastkriterium/-kriterien nicht erfüllt (Details in ergebnisse/last-*.md).`);
+  process.exitCode = 1;
+}

@@ -225,13 +225,28 @@ test("TF-ZE-06-01 · Korrektur im abgeschlossenen Monat durch das Personalbüro 
   meta(ti, { anforderung: "FA-ZE-06, FA-AR-06", prio: 1, methode: "Zustandstest, Negativ/Positiv", testperson: "TP-09 korrigiert Buchung von TP-01",
     soll: "Personalbüro kann eine fremde Buchung korrigieren; das Protokoll enthält Benutzer, Zeitpunkt, alten und neuen Wert sowie Begründung; ohne Begründung kein Speichern." });
   const p = id("TP-01");
-  const nov = await hr.state(p, "2026-11");
-  const e = nov.entries[0];
-  const r = await hr.put(`/api/entries/${e.id}`, { day: e.day, from: hhmm(e.fromMin), to: hhmm(e.toMin), pause: e.pause, projectId: e.projectId, note: e.note });
-  const nachher = (await hr.state(p, "2026-11")).entries.find((x) => x.id === e.id);
-  expect(nachher, "Buchung unverändert").toEqual(e);
-  ist(ti, `HR-Korrektur einer fremden Buchung: HTTP ${r.status} «${r.json?.error ?? ""}». Tempus bietet keine Korrektur durch HR; Workaround: Monat wieder öffnen, Person korrigiert selbst. Protokoll speichert nur neuen Wert, keinen alten Wert und keine Begründung.`);
-  expect(r.status, "HR darf fremde Buchung korrigieren (PH FA-ZE-06)").toBe(204);
+  // Echte Korrektur: Ende 15 min später, mit Begründung. Gewählt wird eine Buchung, nach der 15 min frei sind (keine Überschneidung).
+  const korrektur = 15;
+  const alle = (await hr.state(p, "2026-11")).entries;
+  const e = alle.find((x) => x.toMin + korrektur <= 1440 && !alle.some((y) => y.id !== x.id && y.day === x.day && y.fromMin < x.toMin + korrektur && y.toMin > x.toMin));
+  expect(e, "Buchung von TP-01 im November mit 15 min Luft danach").toBeTruthy();
+  const original = { day: e.day, from: hhmm(e.fromMin), to: hhmm(e.toMin), pause: e.pause, projectId: e.projectId, note: e.note };
+  let r, nachher, audit = [];
+  try {
+    r = await hr.put(`/api/entries/${e.id}`, { ...original, to: hhmm(e.toMin + korrektur), reason: "TVZES-ZE-06-01 Nachtrag gemäss Rapport" });
+    nachher = (await hr.state(p, "2026-11")).entries.find((x) => x.id === e.id);
+    audit = (await hr.state(p)).audit ?? [];
+  } finally {
+    // Rückbau nur nötig, wenn die Korrektur tatsächlich gespeichert wurde
+    if (nachher && nachher.toMin !== e.toMin) await hr.put(`/api/entries/${e.id}`, { ...original, reason: "TVZES-ZE-06-01 Rückbau" });
+  }
+  const protokoll = audit.find((a) => a.action.includes("korrigiert") && a.action.includes(e.day));
+  ist(ti, `HR korrigiert fremde Buchung ${e.day} (Ende ${hhmm(e.toMin)} → ${hhmm(e.toMin + korrektur)}): HTTP ${r.status} «${r.json?.error ?? ""}»; Buchung danach Ende ${nachher ? hhmm(nachher.toMin) : "?"}; Protokoll: ${protokoll ? `«${protokoll.at} · ${protokoll.actor} · ${protokoll.action}»` : "kein Eintrag"}.`);
+  expect.soft(r.status, "HR darf fremde Buchung korrigieren (PH FA-ZE-06)").toBe(204);
+  expect.soft(nachher?.toMin, "Korrektur gespeichert").toBe(e.toMin + korrektur);
+  expect.soft(protokoll, "Protokolleintrag zur Korrektur").toBeTruthy();
+  expect.soft(protokoll?.action ?? "", "Protokoll enthält alten Wert").toContain(hhmm(e.toMin));
+  expect(protokoll?.action ?? "", "Protokoll enthält Begründung").toContain("Nachtrag");
 });
 
 test("TF-ZE-06-02 · Änderungsprotokoll enthält alten und neuen Wert", async ({}, ti) => {
@@ -465,21 +480,32 @@ test("TF-AR-09-01 · Monatsabschluss, Sperre und Wiederöffnung (Zustandstest)",
 });
 
 // ---------------------------------------------------------------- Lohnblatt (Pflichtenheft Tempus F19–F21)
+/** Stellt TP-14 mit dem Abnahmebeispiel her (Arbeit Di 1.12. 08:00–15:30, Ferien Mo 7.12. bewilligt). Idempotent; TF-LO-01 und TF-LO-02 laufen damit auch einzeln. */
+async function sichereLohnbeispiel() {
+  const ref = REFERENZ["TF-LO-01"];
+  const p = await sichereKonto("tvzes.lohn", { name: "TV-ZES Lohn Testperson", start: ref.eintritt, minutes: ref.plan });
+  const s = await Sitzung.an("tvzes.lohn");
+  try {
+    const st = await s.state(undefined, "2026-12");
+    if (!st.entries.some((e) => e.day === ref.arbeit.tag))
+      expect((await s.buchen({ day: ref.arbeit.tag, from: ref.arbeit.von, to: ref.arbeit.bis, pause: 0, projectId: 1, note: "Lohn-Abnahmebeispiel" })).status).toBe(204);
+    if (!st.absences.some((a) => a.von === ref.ferien && a.status === "Bewilligt")) {
+      await s.post("/api/absences", { von: ref.ferien, bis: ref.ferien, kind: "Ferien", note: "Lohn-Abnahmebeispiel" });
+      const a = (await s.state()).absences.find((x) => x.von === ref.ferien && x.status === "Beantragt");
+      expect((await hr.put(`/api/absences/${a.id}`, { status: "Bewilligt" })).status).toBe(204);
+    }
+  } finally {
+    await s.schliessen();
+  }
+  return p;
+}
+
 test("TF-LO-01 · Lohnblatt: Abnahmebeispiel 7 h 30 min + 30 min Gutschrift × CHF 30.00", async ({}, ti) => {
   const ref = REFERENZ["TF-LO-01"];
   meta(ti, { anforderung: "F19, F20, F21 (Pflichtenheft Tempus), FA-AR-02", prio: 1, methode: "Referenzrechnung (Abnahmebeispiel)", testperson: "TP-14 (tvzes.lohn), TP-09",
     vorbedingung: "TP-14 mit Wochenplan Mo 30 min, Eintritt 1.12.2026; Arbeit Di 1.12. 08:00–15:30; Ferien Mo 7.12. bewilligt", soll: ref.rechnung });
-  const p = await sichereKonto("tvzes.lohn", { name: "TV-ZES Lohn Testperson", start: ref.eintritt, minutes: ref.plan });
-  const s = await Sitzung.an("tvzes.lohn");
-  let st = await s.state(undefined, "2026-12");
-  if (!st.entries.some((e) => e.day === ref.arbeit.tag))
-    expect((await s.buchen({ day: ref.arbeit.tag, from: ref.arbeit.von, to: ref.arbeit.bis, pause: 0, projectId: 1, note: "Lohn-Abnahmebeispiel" })).status).toBe(204);
-  if (!st.absences.some((a) => a.von === ref.ferien && a.status === "Bewilligt")) {
-    await s.post("/api/absences", { von: ref.ferien, bis: ref.ferien, kind: "Ferien", note: "Lohn-Abnahmebeispiel" });
-    const a = (await s.state()).absences.find((x) => x.von === ref.ferien && x.status === "Beantragt");
-    expect((await hr.put(`/api/absences/${a.id}`, { status: "Bewilligt" })).status).toBe(204);
-  }
-  st = await hr.state(p.id, "2026-12");
+  const p = await sichereLohnbeispiel();
+  const st = await hr.state(p.id, "2026-12");
   const eingabe = { arbeitgeber: "LME AG", modell: "Stundenlohn", ansatz: ref.ansatz, korrektur: 0, zulagen: ref.zulagen, sozialbeitraege: ref.abzuege, pensionskasse: 0, versicherung: 0, steuer: 0, weitere: 0, bemerkung: "TVZES Abnahmebeispiel", definitiv: false };
   const r = await hr.put(`/api/hr/slip/${p.id}?month=2026-12`, eingabe);
   expect(r.status, r.text).toBe(204);
@@ -492,14 +518,13 @@ test("TF-LO-01 · Lohnblatt: Abnahmebeispiel 7 h 30 min + 30 min Gutschrift × C
   expect.soft(slip.betrag.netto).toBe(ref.netto);
   expect.soft(slip.erstelltVon).toBe("Elena Rossi");
   ist(ti, `Arbeit ${st.summary.actual} + Gutschrift ${st.summary.credit} = ${slip.betrag.minuten} min; Grundlohn ${slip.betrag.basis}, Brutto ${slip.betrag.brutto}, Abzüge ${slip.betrag.abzuege}, Netto ${slip.betrag.netto}; bearbeitet von ${slip.erstelltVon}, Stand ${slip.stand}`);
-  await s.schliessen();
 });
 
 test("TF-LO-02 · Lohnblatt: ungültige Beträge und Rundung", async ({}, ti) => {
   meta(ti, { anforderung: "F19, F20, F21 (Pflichtenheft Tempus), FA-VA-06", prio: 1, methode: "Grenzwertanalyse, Negativtest", testperson: "TP-14, TP-09",
     soll: "Abgelehnt mit Meldung: 3 Dezimalstellen, negative Zulage, Betrag > 1 Mio., Abzüge > Brutto, definitiv bei offenem Monat. Angenommen: negative Korrektur, 1 000 000.00. Rundung kaufmännisch auf Rappen." });
-  const p = leute.find((x) => x.login === "tvzes.lohn") ?? (await hr.state()).people.find((x) => x.login === "tvzes.lohn");
-  test.skip(!p, "TP-14 fehlt (TF-LO-01 zuerst ausführen)");
+  // Vorbedingung selbst herstellen (TP-14 mit Abnahmebeispiel), damit der Fall auch ohne TF-LO-01 läuft.
+  const p = await sichereLohnbeispiel();
   const basis = { arbeitgeber: "LME AG", modell: "Stundenlohn", ansatz: 30, korrektur: 0, zulagen: 0, sozialbeitraege: 0, pensionskasse: 0, versicherung: 0, steuer: 0, weitere: 0, bemerkung: "TVZES", definitiv: false };
   const faelle = [
     ["Ansatz mit 3 Dezimalstellen", { ansatz: 30.125 }, 400],

@@ -11,6 +11,7 @@ artifacts/
 # Persönliche Arbeitsdaten und lokale Einstellungen
 Daten/
 Testdaten/
+!Tests/testdaten/
 *.sqlite3
 *.sqlite3-*
 !Demodaten/tempus.sqlite3
@@ -25,4 +26,6 @@ Thumbs.db
 *.p12
 *.key
 
-Tests/ergebnisse/
+# Testergebnisse kommen mit; HTML-Bericht und Traces enthalten die Zugangsdaten zum Testserver
+Tests/ergebnisse/html-report/
+Tests/ergebnisse/**/trace.zip

@@ -75,12 +75,20 @@ test("TF-ZE-02-01 · Drei Buchungen auf drei Projekten am selben Tag", async ({}
 test("TF-ZE-03-01 · Projektauswahl nur mit aktiven, zugewiesenen Projekten", async ({}, ti) => {
   meta(ti, { anforderung: "FA-ZE-03", prio: 1, methode: "Äquivalenzklassen Projekt (zugewiesen / nicht zugewiesen)", testperson: "TP-01, Projekt P4 (niemandem zugewiesen)",
     soll: "P4 erscheint nicht in der Auswahl von TP-01; Buchung auf P4 wird abgewiesen." });
+  // Vorbedingung selbst herstellen: P4 anlegen, falls TF-BR-06-01 nicht vorher gelaufen ist (Projekte lassen sich nicht löschen, Anlage ist idempotent).
+  const name = PERSONEN.projekte.P4.name;
+  if (!(await nora.state()).projects.some((p) => p.name === name)) {
+    const ad = await Sitzung.an("TP-11");
+    const a = await ad.post("/api/projects", { name });
+    await ad.schliessen();
+    expect(a.status, `Vorbedingung P4 anlegen: ${a.text}`).toBe(204);
+  }
   const pr = (await nora.state()).projects;
-  const p4 = pr.find((p) => p.name === PERSONEN.projekte.P4.name);
-  test.skip(!p4, "P4 fehlt (TF-BR-06-01 legt es an)");
+  const p4 = pr.find((p) => p.name === name);
   const r = await nora.buchen({ day: D, from: "18:00", to: "18:30", projectId: p4.id, note: "TVZES-ZE-03" });
   for (const e of (await tagesbuchungen()).filter((x) => x.note === "TVZES-ZE-03")) await nora.del(`/api/entries/${e.id}`);
   ist(ti, `Auswahl TP-01: ${pr.map((p) => p.name).join(", ")}; Buchung auf P4: HTTP ${r.status}. Tempus kennt keine Projektzuweisung an Mitarbeitende (F16: alle buchen auf alle Projekte).`);
+  expect.soft(r.status, "Buchung auf nicht zugewiesenes Projekt abgewiesen").toBe(400);
   expect(pr.some((p) => p.id === p4.id), "P4 in Auswahl").toBe(false);
 });
 
