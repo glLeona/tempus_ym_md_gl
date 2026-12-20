@@ -1,6 +1,6 @@
 # Fehlerberichte TV-ZES – Tempus
 
-Softwareversion: 1.1.0 (Unterrichtsausgabe vom 26.11.2026, Quellstand 009b57c gemäss Pflichtenheft Tempus; in der Anwendung nicht ablesbar, NFA-WA-01) · Testumgebung https://g06.ina3c.gbssg.ch · Testlauf 20.12.2026, 20:39:53 · Tester GL
+Softwareversion: 1.1.0 (Unterrichtsausgabe vom 26.11.2026, Quellstand 009b57c gemäss Pflichtenheft Tempus; in der Anwendung nicht ablesbar, NFA-WA-01) · Testumgebung https://g06.ina3c.gbssg.ch · Testlauf 20.12.2026, 21:30:33 · Tester GL
 
 Schweregrade gemäss PH Tab. 20 (kritisch / hoch / mittel / gering), Behebungspriorität «sofort» / «vor Einführung» / «später» (vom Auftraggeber mit dem Entwicklungsteam zu bestätigen).
 
