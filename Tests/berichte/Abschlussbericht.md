@@ -6,7 +6,7 @@
 | Team | Davina Melzer (DM), Merve Yigit (MY), Leona Glanzmann (LG) |
 | Testbasis | Pflichtenheft TV-ZES-P2-PH v1.2 (71 FA/NFA, davon 47 Prio 1), Projektauftrag v1.0, Testkonzept v0.3 |
 | Testobjekt | Tempus 1.1.0 (Frontend-Stand 26.11.2026, tempus.js-Hash `fe03e9264b4702ee`), Testumgebung `https://g06.ina3c.gbssg.ch` |
-| Testzeitraum | 20.12.2026 mit der C#-Testsuite: Funktionstests 22:40 (Grundlage dieses Berichts; Vorlauf 17:05 mit Testfall für Testfall demselben Ergebnis), Last gleichzeitig und Auswertung 17:10, Nachtest-Probelauf 17:11, Dauerlast 18:27–19:28 (Wiederholung, der erste Versuch ab 17:12 ist wegen WLAN-Ausfalls am Testrechner ungültig), manuelle Testfälle TF-ZU-04-01 und TF-SI-09-01 22:25. Vorläufe am 19.12.2026 mit der früheren JavaScript-Fassung der Testsuite |
+| Testzeitraum | 20.12.2026 mit der C#-Testsuite: Funktionstests 23:03 (Grundlage dieses Berichts; Vorlauf 17:05 mit Testfall für Testfall demselben Ergebnis), Last gleichzeitig und Auswertung 17:10, Nachtest-Probelauf 17:11, Dauerlast 18:27–19:28 (Wiederholung, der erste Versuch ab 17:12 ist wegen WLAN-Ausfalls am Testrechner ungültig), manuelle Testfälle TF-ZU-04-01 und TF-SI-09-01 22:25. Vorläufe am 19.12.2026 mit der früheren JavaScript-Fassung der Testsuite |
 | Stand | Entwurf zur Durchsicht durch das Team, vor der Abgabe am 20.12.2026 |
 
 ## 1 Empfehlung auf einen Blick
@@ -40,7 +40,7 @@ Das vollständige Protokoll je Durchführung (Version, Umgebung, Soll, Ist, Stat
 `ergebnisse/Testprotokoll.md|.csv` und `ergebnisse/TV-ZES_Testfaelle_und_Protokoll.xlsx`. Die Belege (Screenshots,
 Exportdatei) liegen in `ergebnisse/artefakte`, der Bericht von `dotnet test` in `ergebnisse/testlauf.trx`.
 
-Der C#-Lauf vom 20.12.2026 hat die beiden Läufe vom 19.12.2026 (JavaScript-Fassung) Testfall für Testfall bestätigt: Dieselben 40 Funktionstestfälle sind nicht bestanden, alle übrigen bestanden. Die Ergebnisse sind damit reproduzierbar und hängen nicht von der Programmiersprache der Testsuite ab.
+Der C#-Lauf vom 20.12.2026 hat die beiden Läufe vom 19.12.2026 (JavaScript-Fassung) Testfall für Testfall bestätigt: Dieselben 40 Durchführungen (36 Testfälle) sind nicht bestanden, alle übrigen bestanden. Die Ergebnisse sind damit reproduzierbar und hängen nicht von der Programmiersprache der Testsuite ab.
 
 ## 3 Abdeckung der Anforderungen
 
@@ -122,7 +122,7 @@ Denkzeit 5–15 s).
 | Auswertungen (5 parallel) | HR-Stundenliste max 2,2 s · Projektbericht max 2,1 s (je 25 Abfragen, 0 Fehler) | ≤ 5 s | erfüllt |
 | Dauerlast 60 min | 60,2 min, 50 Benutzer, 47 625 Anfragen, 59 Fehler (0,12 %), p95 gesamt 1,34 s (Anmeldung 4,68 s · Übersicht 1,63 s · Buchen 0,98 s · Löschen 0,96 s), max 80,2 s | p95 je Aktion ≤ 2 s, Fehler < 1 % | **nicht erfüllt** (Anmeldung p95 4,68 s); Stabilität NFA-ZU-01 erfüllt² |
 
-² Wiederholung. Der erste Versuch (17:12–18:12) ist ungültig: Der Testrechner hatte zwischen 18:03 und 18:08 kein WLAN, alle Anfragen scheiterten schon im Client («An error occurred while sending the request»), Fehlerquote 3,96 %. Auch im gültigen Lauf fallen die 59 Fehler gebündelt in drei kurze Zeitfenster (18:37, 19:03–19:04, 19:07–19:08); die aufgezeichneten Beispiele sind alle Verbindungsfehler auf der Seite des Testrechners (vermutlich WLAN), keine Fehlerantworten des Servers. NFA-LE-01 verlangt p95 ≤ 2 s je Aktion (Anmelden, Übersicht laden, Eintrag speichern); die Anmeldung liegt mit p95 4,68 s darüber.
+² Wiederholung. Der erste Versuch (17:12–18:12) ist ungültig: Der Testrechner hatte zwischen 18:03 und 18:08 kein WLAN, alle Anfragen scheiterten schon im Client («An error occurred while sending the request»), Fehlerquote 3,96 %. Auch im gültigen Lauf fallen die 59 Fehler gebündelt in drei kurze Zeitfenster (18:37, 19:03–19:04, 19:07–19:08): 40 sind Verbindungsabbrüche am Testrechner (vermutlich WLAN), 19 sind Fehlerantworten, deren HTTP-Status nicht aufgezeichnet wurde. NFA-LE-01 verlangt p95 ≤ 2 s je Aktion (Anmelden, Übersicht laden, Eintrag speichern); die Anmeldung liegt mit p95 4,68 s darüber.
 
 *Empfehlung:* Unter realistischer Dauerlast (Denkzeit) ist Tempus stabil (NFA-ZU-01 erfüllt), Übersicht und Speichern sind schnell genug. Die Anmeldung braucht aber auch ohne Spitze p95 4,7 s (NFA-LE-01 nicht erfüllt, FB-08). Die gleichzeitige Spitze (500 Schreibvorgänge innert 1 s) ist schärfer als der reale Monatsabschluss. Die
 SQLite-Datenbank serialisiert Schreibzugriffe, und die PBKDF2-Anmeldung ist bewusst rechenintensiv. Auflagen: (1) Die

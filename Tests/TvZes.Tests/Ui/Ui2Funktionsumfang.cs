@@ -136,7 +136,7 @@ public class Ui2Funktionsumfang(Testlauf lauf)
     [Fact(DisplayName = "TF-BR-07-02 · Personaldaten: Austritt und Ferienanspruch erfassbar [buero-edge]")]
     public Task TF_BR_07_02() => Fall(new Meta
     {
-        Anforderung = "FA-BR-07, FA-AR-05", Prio = 2, Methode = "Funktionsprüfung Oberfläche (Dialog «Konto anlegen»)", Testperson = Login("TP-11"),
+        Anforderung = "FA-BR-07, FA-AR-05", Prio = 1, Methode = "Funktionsprüfung Oberfläche (Dialog «Konto anlegen»)", Testperson = Login("TP-11"),
         Soll = "Neben Eintritt und Pensum sind Austrittsdatum und Ferienanspruch erfassbar.",
     }, async (f, page) =>
     {
@@ -153,7 +153,7 @@ public class Ui2Funktionsumfang(Testlauf lauf)
     [Fact(DisplayName = "TF-BR-08-01 · Konto deaktivieren [buero-edge]")]
     public Task TF_BR_08_01() => Fall(new Meta
     {
-        Anforderung = "FA-BR-08", Prio = 2, Methode = "Funktionsprüfung Oberfläche", Testperson = Login("TP-11"),
+        Anforderung = "FA-BR-08", Prio = 1, Methode = "Funktionsprüfung Oberfläche", Testperson = Login("TP-11"),
         Soll = "Die Verwaltung bietet eine Funktion, ein Konto zu deaktivieren/sperren; Daten bleiben erhalten.",
     }, async (f, page) =>
     {

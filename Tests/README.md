@@ -45,7 +45,7 @@ Edge und Chrome werden direkt verwendet. Nur für die Firefox-Stichprobe einmali
 | `dotnet test TvZes.Tests --logger "trx;LogFileName=testlauf.trx" --results-directory ergebnisse` | alle Funktionstests: API + drei Nutzungsumgebungen | ca. 5 min |
 | `dotnet test TvZes.Tests --filter "FullyQualifiedName~.Api."` | nur API-Tests (TB-1, TB-2, TB-3) | ca. 2 min |
 | `dotnet test TvZes.Tests --filter "FullyQualifiedName~.Ui."` | nur Oberflächentests | ca. 3 min |
-| `$env:TVZES_FIREFOX=1; dotnet test TvZes.Tests --filter "DisplayName~stichprobe-firefox"` | Firefox-Stichprobe (Prio 3), wo Firefox starten darf | 1 min |
+| `$env:TVZES_FIREFOX=1; dotnet test TvZes.Tests --filter "DisplayName~stichprobe-firefox"` | Firefox-Stichprobe (NFA-KO-03, Prio 2), wo Firefox starten darf | 1 min |
 | `dotnet run --project TvZes.Werkzeuge -- last gleichzeitig` | 50 Benutzer × 10 Einträge gleichzeitig, Wettlauf | 1 min |
 | `dotnet run --project TvZes.Werkzeuge -- last auswertung` | Auswertungen unter paralleler Last | < 1 min |
 | `dotnet run --project TvZes.Werkzeuge -- last dauer` | Dauerlast 50 Benutzer, 60 min (`--minuten=N` für kürzer) | 60 min |

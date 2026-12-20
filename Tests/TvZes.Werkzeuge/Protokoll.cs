@@ -54,11 +54,12 @@ public static class Protokoll
             DauerS = e.DauerS, Start = e.Start.ToString("o"), Beleg = e.Beleg,
         }).ToList();
 
-        // Lasttests als Testfälle
+        // Lasttests als Testfälle; Prio aus dem Anforderungskatalog (erste Anforderung)
+        var katalog = Konfiguration.Testdatei("anforderungen.json")["anforderungen"].Liste();
         foreach (var (phase, tf, titel, anforderung, soll) in Last)
         {
             var l = Lies(Path.Combine(E, $"last-{phase}.json"));
-            var z = new Zeile { Tf = tf, Titel = titel, Umgebung = "last", Anforderung = anforderung, Prio = "1", Methode = "Last-/Integritätstest (Programm)", Testperson = "50 Konten", Soll = soll };
+            var z = new Zeile { Tf = tf, Titel = titel, Umgebung = "last", Anforderung = anforderung, Prio = katalog.FirstOrDefault(k => k.S("id") == anforderung.Split(',')[0].Trim())?["prio"]?.ToString() ?? "", Methode = "Last-/Integritätstest (Programm)", Testperson = "50 Konten", Soll = soll };
             if (l is null) { z.Ist = "nicht ausgeführt"; z.Status = "nicht ausgeführt"; zeilen.Add(z); continue; }
             var bew = l["bewertung"]!.AsObject();
             z.Status = bew.All(b => b.Value?.GetValue<bool>() == true) ? "bestanden" : "nicht bestanden";
@@ -109,7 +110,6 @@ public static class Protokoll
 
         // ---------- Rückverfolgbarkeit ----------
         // Hauptanforderung = erste ID eines Testfalls; weitere IDs sind «mitgeprüft».
-        var katalog = Konfiguration.Testdatei("anforderungen.json")["anforderungen"].Liste();
         var anf = katalog.ToDictionary(k => k.S("id"), k => new Anf { Id = k.S("id"), Prio = k["prio"]?.ToString() ?? "", Text = k.S("anforderung") });
         foreach (var z in zeilen)
         {
