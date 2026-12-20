@@ -1,5 +1,5 @@
 // TB-4 Last und Datenintegrität (PH NFA-LE-01..03, NFA-ZU-01/02; TK Kap. 4.3)
-// Ersatz für JMeter (auf dem Testrechner ist kein Java vorhanden): gleiches Lastprofil als C#-Programm mit parallelen Tasks.
+// Ersatz für JMeter (alle Tests in C#, ohne Java-Installation): gleiches Lastprofil als C#-Programm mit parallelen Tasks.
 //
 //   last gleichzeitig          50 Benutzer buchen gleichzeitig je 10 Einträge (= 500) + Wettlauf-Test
 //   last auswertung            Auswertungen (HR-Stundenliste, Projektauswertung) unter paralleler Abfrage
@@ -73,7 +73,7 @@ public static class Lasttest
                 zeiten.Add(r.Ms);
                 if (!Ok(r)) fehler.Add($"{s.Login} #{i}: HTTP {r.Status} {r.Text[..Math.Min(120, r.Text.Length)]}");
             }
-            catch (Exception e) { zeiten.Add(0); fehler.Add($"{s.Login} #{i}: {e.Message}"); }
+            catch (Exception e) { fehler.Add($"{s.Login} #{i}: {e.Message}"); }
         }))));
         var dauer = uhr.Elapsed.TotalMilliseconds;
         // Integrität: jede Person hat genau ihre Einträge, Werte unverändert
@@ -219,7 +219,7 @@ public static class Lasttest
             b[$"p95 {name} ≤ {P95Ms / 1000.0:0.#} s"] = erg["antwortzeitenMs"]?[art].IOpt("p95") <= P95Ms;
         b[$"Fehlerquote < {FehlerMaxProzent} %"] = erg["fehlerquoteProzent"]!.GetValue<double>() < FehlerMaxProzent;
         // Soll aus dem Testkonzept, nicht aus --minuten: ein verkürzter Lauf erfüllt das Kriterium nicht
-        b[$"Dauer ≥ {DauerMin} min"] = erg["minutenTatsaechlich"]!.GetValue<double>() >= DauerMin - 0.5;
+        b[$"Dauer ≥ {DauerMin} min"] = erg["minutenTatsaechlich"]!.GetValue<double>() >= DauerMin;
         return b;
     }
 

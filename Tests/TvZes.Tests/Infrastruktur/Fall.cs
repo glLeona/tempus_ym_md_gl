@@ -129,9 +129,11 @@ public static class Faelle
     public static async Task Ausfuehren(Meta meta, Func<Fallkontext, Task> rumpf, string umgebung = "api")
     {
         var test = TestContext.Current.Test ?? throw new InvalidOperationException("Kein Testkontext");
-        var m = TfMuster.Match(test.TestDisplayName);
-        var tf = m.Success ? m.Groups["tf"].Value : test.TestDisplayName.Split(' ')[0];
-        var titel = m.Success ? m.Groups["titel"].Value : test.TestDisplayName;
+        // xUnit hängt bei Theorien die Argumente an, z. B. «[buero-edge](umgebung: "buero-edge")»
+        var name = Regex.Replace(test.TestDisplayName, @"\(\w+: .*\)$", "");
+        var m = TfMuster.Match(name);
+        var tf = m.Success ? m.Groups["tf"].Value : name.Split(' ')[0];
+        var titel = m.Success ? m.Groups["titel"].Value : name;
         var f = new Fallkontext(meta, umgebung)
         {
             Belegordner = Path.Combine(Ablage.Artefakte, $"{tf}-{umgebung}"),

@@ -57,7 +57,8 @@ public class Ui1Geraete(Testlauf lauf, Ui1Kontext k) : IClassFixture<Ui1Kontext>
         var u = Nutzungsumgebung.Nach(umgebung);
         return Ausfuehren(lauf, u, new Meta
         {
-            Anforderung = u == Nutzungsumgebung.Firefox ? "NFA-KO-03, FA-ZE-01, FA-ZE-04" : "NFA-KO-01, FA-ZE-01, FA-ZE-04, NFA-IF-03, Q03", Prio = 1,
+            Anforderung = u == Nutzungsumgebung.Firefox ? "NFA-KO-03, FA-ZE-01, FA-ZE-04" : "NFA-KO-01, FA-ZE-01, FA-ZE-04, NFA-IF-03, Q03",
+            Prio = u == Nutzungsumgebung.Firefox ? 2 : 1, // NFA-KO-03 ist Prio 2
             Methode = "Funktionaler Systemtest je Referenzgerät", Testperson = $"{u.Konto} · {u.Umgebungstext}",
             Soll = "Anmeldung; Buchung 08:00–12:30, 30 min Pause erscheint mit Datum TT.MM.JJJJ und Netto 4:00; bleibt nach Neuladen gespeichert; Änderung auf 13:00 → Netto 4:30; Löschen entfernt die Zeile; Statusanzeige «Offen».",
         }, async (f, page) =>

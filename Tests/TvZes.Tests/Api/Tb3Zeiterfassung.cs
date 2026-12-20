@@ -125,7 +125,7 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
     }, async f =>
     {
         // Vorbedingung selbst herstellen: P4 anlegen, falls TF-BR-06-01 nicht vorher gelaufen ist (Projekte lassen sich nicht löschen, Anlage ist idempotent).
-        var name = Personen["projekte"]!["P4"].S("name");
+        var name = Projekte.Name("P4");
         if (!(await Nora.State()).L("projects").Any(p => p.S("name") == name))
         {
             await using var ad = await Sitzung.An("TP-11");

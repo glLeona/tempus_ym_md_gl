@@ -54,11 +54,12 @@ public static class Protokoll
             DauerS = e.DauerS, Start = e.Start.ToString("o"), Beleg = e.Beleg,
         }).ToList();
 
-        // Lasttests als Testfälle
+        // Lasttests als Testfälle; Prio aus dem Anforderungskatalog (erste Anforderung)
+        var katalog = Konfiguration.Testdatei("anforderungen.json")["anforderungen"].Liste();
         foreach (var (phase, tf, titel, anforderung, soll) in Last)
         {
             var l = Lies(Path.Combine(E, $"last-{phase}.json"));
-            var z = new Zeile { Tf = tf, Titel = titel, Umgebung = "last", Anforderung = anforderung, Prio = "1", Methode = "Last-/Integritätstest (Programm)", Testperson = "50 Konten", Soll = soll };
+            var z = new Zeile { Tf = tf, Titel = titel, Umgebung = "last", Anforderung = anforderung, Prio = katalog.FirstOrDefault(k => k.S("id") == anforderung.Split(',')[0].Trim())?["prio"]?.ToString() ?? "", Methode = "Last-/Integritätstest (Programm)", Testperson = "50 Konten", Soll = soll };
             if (l is null) { z.Ist = "nicht ausgeführt"; z.Status = "nicht ausgeführt"; zeilen.Add(z); continue; }
             var bew = l["bewertung"]!.AsObject();
             z.Status = bew.All(b => b.Value?.GetValue<bool>() == true) ? "bestanden" : "nicht bestanden";
@@ -109,7 +110,6 @@ public static class Protokoll
 
         // ---------- Rückverfolgbarkeit ----------
         // Hauptanforderung = erste ID eines Testfalls; weitere IDs sind «mitgeprüft».
-        var katalog = Konfiguration.Testdatei("anforderungen.json")["anforderungen"].Liste();
         var anf = katalog.ToDictionary(k => k.S("id"), k => new Anf { Id = k.S("id"), Prio = k["prio"]?.ToString() ?? "", Text = k.S("anforderung") });
         foreach (var z in zeilen)
         {
@@ -126,6 +126,13 @@ public static class Protokoll
         List<string> NenntFehler(string id) => fehlerListe.Where(f => f.S("anforderung").Contains(id)).Select(f => f.S("id")).ToList();
         string Urteil(Anf e)
         {
+            // nur manuell geprüft: ein Fehlerbericht zu einem manuellen Testfall nennt die Anforderung
+            if (e.Tf.Count == 0 && NenntFehler(e.Id) is { Count: > 0 } manuell)
+            {
+                foreach (var t in fehlerListe.Where(f => manuell.Contains(f.S("id"))).SelectMany(f => f.L("testfaelle"))) e.Tf.Add($"{t.GetValue<string>()} (manuell)");
+                foreach (var x in manuell) e.Fehler.Add(x);
+                return "nicht erfüllt";
+            }
             if (e.Neben.Contains("nicht bestanden") && NenntFehler(e.Id).Count > 0) { foreach (var x in NenntFehler(e.Id)) e.Fehler.Add(x); return "nicht erfüllt"; }
             // nur mitgeprüft und kein Fehlerbericht nennt sie: das Rot betrifft eine andere Anforderung des Testfalls
             var s = e.Haupt.Count > 0 ? e.Haupt : e.Neben.Select(x => x == "nicht bestanden" ? "bestanden" : x).ToList();
@@ -194,12 +201,13 @@ public static class Protokoll
             foreach (var f in fehlerListe)
             {
                 var betroffen = zeilen.Where(z => z.Fehler.Split(", ").Contains(f.S("id"))).ToList();
-                var umg = string.Join("; ", betroffen.Select(z => Umg(z.Umgebung)).Distinct());
-                var belege = betroffen.SelectMany(z => z.Beleg).Distinct().Take(6).ToList();
+                // manuell durchgeführte Testfälle stehen nicht im Protokoll: Umgebung und Beleg dann aus fehler.json
+                var umg = betroffen.Count > 0 ? string.Join("; ", betroffen.Select(z => Umg(z.Umgebung)).Distinct()) : f.S("umgebung");
+                var belege = betroffen.Count > 0 ? betroffen.SelectMany(z => z.Beleg).Distinct().Take(6).ToList() : f.L("beleg").Select(b => b.GetValue<string>()).ToList();
                 var tfs = string.Join(", ", f.L("testfaelle").Select(t => t.GetValue<string>()));
                 fb.AddRange([$"## {f.S("id")} – {f.S("titel")}", "", "| Feld | Inhalt |", "|---|---|",
                     $"| Schweregrad / Priorität | **{f.S("schweregrad")}** / {f.S("prioritaet")} |", $"| Anforderung / Risiko | {Esc(f.S("anforderung"))} / {f.S("risiko")} |",
-                    $"| Testfälle | {tfs} ({betroffen.Count(z => z.Status == "nicht bestanden")} Durchführungen nicht bestanden) |",
+                    $"| Testfälle | {tfs} ({(betroffen.Count > 0 ? $"{betroffen.Count(z => z.Status == "nicht bestanden")} Durchführungen nicht bestanden" : "manuell, berichte/Manuelle_Testfaelle.md")}) |",
                     $"| Softwareversion | {Esc(umgebung.S("version"))} |", $"| Umgebung | {Esc(umg)} |",
                     $"| Reproduktion | {Esc(f.S("schritte"))} |", $"| Testdaten | {Esc(f.S("testdaten"))} |",
                     $"| Erwartet | {Esc(f.S("erwartet"))} |", $"| Tatsächlich | {Esc(f.S("tatsaechlich"))} |",

@@ -294,7 +294,7 @@ public class Tb2Berechtigungen(Tb2Kontext k) : IClassFixture<Tb2Kontext>
     }, async f =>
     {
         var ad = k.S["R-AD"];
-        var name = Personen["projekte"]!["P4"].S("name");
+        var name = Projekte.Name("P4");
         var r = await ad.Post("api/projects", new { name });
         var dup = await ad.Post("api/projects", new { name = name.ToUpperInvariant() });
         f.Weich.EinesVon(r.Status, [204, 400], "P4 anlegen (neu oder bereits vorhanden)");

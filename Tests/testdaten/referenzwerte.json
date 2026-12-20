@@ -1,6 +1,5 @@
 {
   "_hinweis": "Von Hand vorab berechnete Sollwerte (Referenzrechnung, TK 5.3). Grundlage: Klärung F-1 durch Pflichtenheft Tempus 1.1.0 F07/F08/F11: Sollzeit = persönlicher Wochenplan, 40 h = 100 %, ein Tag mit Plan 480 min = 8 h. Annahme A-04 (42 h, 8 h 24 min) ist damit ersetzt. Kalender 2026: Oktober 22, November 21, Dezember 23 Werktage (Mo–Fr), 1.–19.12.2026: 14 Werktage. Alle Werte in Minuten.",
-  "kalender": { "2026-10": 22, "2026-11": 21, "2026-12": 23, "2026-12_bis_19": 14 },
   "TF-AR-01-01": {
     "testperson": "TP-02", "pensum": "50 % = 240 min Mo–Fr",
     "soll": { "2026-10": 5280, "2026-11": 5040 },
@@ -56,7 +55,6 @@
     "erwartet_monat_bei_stichtag_2026-12-19": { "soll": 3120, "gutschrift": 480, "arbeit": 0, "differenz": -2640 },
     "rechnung": "Stichtag 19.12.: 14 Werktage × 240 = 3360 Plan. Unbezahlter Urlaub −240 → Soll 3120. Ferien 2 × 240 = 480 Gutschrift. Gleitzeitabbau: Soll bleibt, Gutschrift 0. Differenz = 0 + 480 − 3120 = −2640 (vorher −3360)."
   },
-  "TF-AB-02-01": { "testperson": "TP-02", "gutschrift_ferientag": 240, "ph_ursprung": "PH FA-AB-02: 4 h 12 min (A-04) – durch Klärung F-1 ersetzt: Tagesplan 50 % = 4 h 00" },
   "TF-AB-03-01": { "testperson": "TP-01", "von": "2026-12-21", "bis": "2026-12-27", "tage_angerechnet": 4, "gutschrift": 1920, "rechnung": "Mo 21. bis Do 24.12. = 4 × 480; 25.12. Weihnachten (Feiertag SG), 26./27.12. Wochenende" },
   "TF-AB-04-01": { "testperson": "TP-01", "feiertag": "2026-12-25", "soll_feiertag": 0, "soll_woche_21_25": 1920 },
   "TF-ZE-01-01": { "von": "08:00", "bis": "12:30", "pause": 30, "netto": 240, "quelle": "Pflichtenheft Tempus F06" },

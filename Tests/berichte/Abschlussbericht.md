@@ -6,7 +6,7 @@
 | Team | Davina Melzer (DM), Merve Yigit (MY), Leona Glanzmann (LG) |
 | Testbasis | Pflichtenheft TV-ZES-P2-PH v1.2 (71 FA/NFA, davon 47 Prio 1), Projektauftrag v1.0, Testkonzept v0.3 |
 | Testobjekt | Tempus 1.1.0 (Frontend-Stand 26.11.2026, tempus.js-Hash `fe03e9264b4702ee`), Testumgebung `https://g06.ina3c.gbssg.ch` |
-| Testzeitraum | 20.12.2026 mit der C#-Testsuite: Funktionstests 21:30 (Grundlage dieses Berichts; Vorlauf 17:05 mit Testfall für Testfall demselben Ergebnis), Last gleichzeitig und Auswertung 17:10, Nachtest-Probelauf 17:11, Dauerlast 18:27–19:28 (Wiederholung, der erste Versuch ab 17:12 ist wegen WLAN-Ausfalls am Testrechner ungültig). Vorläufe am 19.12.2026 mit der früheren JavaScript-Fassung der Testsuite |
+| Testzeitraum | 20.12.2026 mit der C#-Testsuite: Funktionstests 23:03 (Grundlage dieses Berichts; Vorlauf 17:05 mit Testfall für Testfall demselben Ergebnis), Last gleichzeitig und Auswertung 17:10, Nachtest-Probelauf 17:11, Dauerlast 18:27–19:28 (Wiederholung, der erste Versuch ab 17:12 ist wegen WLAN-Ausfalls am Testrechner ungültig), manuelle Testfälle TF-ZU-04-01 und TF-SI-09-01 22:25. Vorläufe am 19.12.2026 mit der früheren JavaScript-Fassung der Testsuite |
 | Stand | Entwurf zur Durchsicht durch das Team, vor der Abgabe am 20.12.2026 |
 
 ## 1 Empfehlung auf einen Blick
@@ -40,14 +40,14 @@ Das vollständige Protokoll je Durchführung (Version, Umgebung, Soll, Ist, Stat
 `ergebnisse/Testprotokoll.md|.csv` und `ergebnisse/TV-ZES_Testfaelle_und_Protokoll.xlsx`. Die Belege (Screenshots,
 Exportdatei) liegen in `ergebnisse/artefakte`, der Bericht von `dotnet test` in `ergebnisse/testlauf.trx`.
 
-Der C#-Lauf vom 20.12.2026 hat die beiden Läufe vom 19.12.2026 (JavaScript-Fassung) Testfall für Testfall bestätigt: Dieselben 40 Funktionstestfälle sind nicht bestanden, alle übrigen bestanden. Die Ergebnisse sind damit reproduzierbar und hängen nicht von der Programmiersprache der Testsuite ab.
+Der C#-Lauf vom 20.12.2026 hat die beiden Läufe vom 19.12.2026 (JavaScript-Fassung) Testfall für Testfall bestätigt: Dieselben 40 Durchführungen (36 Testfälle) sind nicht bestanden, alle übrigen bestanden. Die Ergebnisse sind damit reproduzierbar und hängen nicht von der Programmiersprache der Testsuite ab.
 
 ## 3 Abdeckung der Anforderungen
 
 | Prio | Anforderungen | erfüllt | nicht erfüllt | nicht getestet / nicht ausgeführt |
 |---|---|---|---|---|
 | 1 | 47 | 28 | 17 | 2 (NFA-IF-01, NFA-RE-02) |
-| 2 | 19 | 5 | 11 | 3 (NFA-IF-02, NFA-KO-03, NFA-ZU-04) |
+| 2 | 19 | 5 | 12 | 2 (NFA-IF-02, NFA-KO-03) |
 | 3 | 5 | 0 | 0 | 5 (Nicht-Ziel NZ-2) |
 
 **Nicht erfüllte Prio-1-Anforderungen**
@@ -71,7 +71,7 @@ Der C#-Lauf vom 20.12.2026 hat die beiden Läufe vom 19.12.2026 (JavaScript-Fass
 
 **Nicht getestete Prio-1-Anforderungen:** NFA-IF-01 (Erfassung ≤ 1 min, braucht Testpersonen) und NFA-RE-02 (Aufbewahrung
 5 Jahre, braucht Betreiberangaben). Beide sind als wiederholbare manuelle Testfälle vorbereitet
-(`berichte/Manuelle_Testfaelle.md`).
+(`berichte/Manuelle_Testfaelle.md`). Von den Prio-2-Anforderungen ist NFA-ZU-04 manuell geprüft und nicht erfüllt (FB-21, TF-ZU-04-01).
 
 ## 4 Bewertung und Empfehlung je Risiko
 
@@ -122,7 +122,7 @@ Denkzeit 5–15 s).
 | Auswertungen (5 parallel) | HR-Stundenliste max 2,2 s · Projektbericht max 2,1 s (je 25 Abfragen, 0 Fehler) | ≤ 5 s | erfüllt |
 | Dauerlast 60 min | 60,2 min, 50 Benutzer, 47 625 Anfragen, 59 Fehler (0,12 %), p95 gesamt 1,34 s (Anmeldung 4,68 s · Übersicht 1,63 s · Buchen 0,98 s · Löschen 0,96 s), max 80,2 s | p95 je Aktion ≤ 2 s, Fehler < 1 % | **nicht erfüllt** (Anmeldung p95 4,68 s); Stabilität NFA-ZU-01 erfüllt² |
 
-² Wiederholung. Der erste Versuch (17:12–18:12) ist ungültig: Der Testrechner hatte zwischen 18:03 und 18:08 kein WLAN, alle Anfragen scheiterten schon im Client («An error occurred while sending the request»), Fehlerquote 3,96 %. Auch im gültigen Lauf fallen die 59 Fehler gebündelt in drei kurze Zeitfenster (18:37, 19:03–19:04, 19:07–19:08); die aufgezeichneten Beispiele sind alle Verbindungsfehler auf der Seite des Testrechners (vermutlich WLAN), keine Fehlerantworten des Servers. NFA-LE-01 verlangt p95 ≤ 2 s je Aktion (Anmelden, Übersicht laden, Eintrag speichern); die Anmeldung liegt mit p95 4,68 s darüber.
+² Wiederholung. Der erste Versuch (17:12–18:12) ist ungültig: Der Testrechner hatte zwischen 18:03 und 18:08 kein WLAN, alle Anfragen scheiterten schon im Client («An error occurred while sending the request»), Fehlerquote 3,96 %. Auch im gültigen Lauf fallen die 59 Fehler gebündelt in drei kurze Zeitfenster (18:37, 19:03–19:04, 19:07–19:08): 40 sind Verbindungsabbrüche am Testrechner (vermutlich WLAN), 19 sind Fehlerantworten, deren HTTP-Status nicht aufgezeichnet wurde. NFA-LE-01 verlangt p95 ≤ 2 s je Aktion (Anmelden, Übersicht laden, Eintrag speichern); die Anmeldung liegt mit p95 4,68 s darüber.
 
 *Empfehlung:* Unter realistischer Dauerlast (Denkzeit) ist Tempus stabil (NFA-ZU-01 erfüllt), Übersicht und Speichern sind schnell genug. Die Anmeldung braucht aber auch ohne Spitze p95 4,7 s (NFA-LE-01 nicht erfüllt, FB-08). Die gleichzeitige Spitze (500 Schreibvorgänge innert 1 s) ist schärfer als der reale Monatsabschluss. Die
 SQLite-Datenbank serialisiert Schreibzugriffe, und die PBKDF2-Anmeldung ist bewusst rechenintensiv. Auflagen: (1) Die
@@ -150,9 +150,10 @@ Standortdaten, Zurück-Taste nach dem Abmelden.
 *Ergebnis:* Die Grundfunktionen arbeiten in allen drei Umgebungen, Buchungen bleiben nach dem Neuladen erhalten. Bei einem
 Verbindungsabbruch bleiben die Eingaben stehen und es entstehen keine Duplikate, die Meldung lautet aber nur «Failed to
 fetch» (FB-10). Bei 360 px liegen «Ändern» und «Löschen» ausserhalb des sichtbaren Bereichs (FB-12). Alle Personen können
-auf alle Projekte buchen (FB-06), was zu falschen Projektsummen führen kann.
+auf alle Projekte buchen (FB-06), was zu falschen Projektsummen führen kann. Endet die Sitzung, während ein Eintrag offen ist,
+springt Tempus beim Speichern ohne Hinweis zur Anmeldung und die Eingaben sind verloren (FB-21, manuell geprüft).
 
-*Empfehlung:* FB-06, FB-10 und FB-12 vor der Einführung beheben, danach die Oberflächentests wiederholen
+*Empfehlung:* FB-06, FB-10, FB-12 und FB-21 vor der Einführung beheben, danach die Oberflächentests wiederholen
 (`dotnet test TvZes.Tests --filter "FullyQualifiedName~.Ui."`, ca. 3 min). Echte Smartphones manuell prüfen (TF-KO-01-02).
 
 ### RK-6 Fehleingaben unverständlich gemeldet oder Daten überschrieben (RZ 4) → **Freigabe mit Auflagen** (für diesen Bereich)
@@ -174,7 +175,7 @@ Meldungen nennen aber das Feld nicht, und «Pause» als Text ergibt eine leere M
 |---|---|---|
 | kritisch | 2 | FB-01, FB-02 |
 | hoch | 8 | FB-03, FB-04, FB-05, FB-06, FB-07, FB-08, FB-13, FB-20 |
-| mittel | 9 | FB-09, FB-10, FB-11, FB-12, FB-14, FB-15, FB-16, FB-17, FB-19 |
+| mittel | 10 | FB-09, FB-10, FB-11, FB-12, FB-14, FB-15, FB-16, FB-17, FB-19, FB-21 |
 | gering | 1 | FB-18 |
 
 Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und Beleg stehen in
@@ -189,8 +190,7 @@ Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und 
 | VPN im Homeoffice | kein VPN in der Testumgebung | Latenz-/Proxyeffekte ungeprüft |
 | Bedienbarkeit (NFA-IF-01/02) | braucht Testpersonen | manuelle Testfälle vorbereitet |
 | Aufbewahrung 5 Jahre (NFA-RE-02) | braucht Betreiberangaben | Interview/Dokumentenprüfung |
-| Automatische Abmeldung (NFA-ZU-04) | Prio 2, aus Zeitgründen | manueller Testfall vorbereitet |
-| Über Mitternacht, Zeitumstellung | Tempus lässt nur Buchungen innerhalb eines Tages zu (F05) | Arbeitsmodell der Nachtschicht klären |
+| Zeitumstellung (28.03.2027) | Tempus lehnt Buchungen in der Zukunft ab; über Mitternacht manuell geprüft (TF-SI-09-01): 22:00–02:00 abgelehnt, nur aufgeteilt buchbar (F05) | Arbeitsmodell der Nachtschicht klären, Zeitumstellung nach dem 28.03.2027 prüfen |
 | Penetrationstest, SQL-Injection | Nicht-Ziel NZ-1 | separater Auftrag vor Produktivbetrieb |
 | Prio-3-Anforderungen | Nicht-Ziel NZ-2 | – |
 | Testumgebung ≠ Produktion | gleiche Software, Hardware unbekannt | Lastwerte auf Produktivhardware wiederholen |
@@ -202,7 +202,7 @@ Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und 
    Die Ergebnisse liegen als JSON/MD vor.
 2. **Automatisierungsgrad:** Das TK sieht vor allem manuelle Systemtests vor. Wir haben die wiederholbaren Prio-1-Fälle
    automatisiert (C# mit xUnit und Playwright für .NET). Damit kann jeder Testfall als Regressionstest erneut laufen, und jede Durchführung
-   protokolliert Soll und Ist. Was nicht automatisierbar ist, steht als manueller Testfall bereit.
+   protokolliert Soll und Ist. Was nicht automatisierbar ist, steht als manueller Testfall bereit; TF-ZU-04-01 und TF-SI-09-01 sind am 20.12.2026 manuell durchgeführt.
 3. **Smartphone:** Statt WebKit läuft die Smartphone-Emulation von Chrome (siehe Kapitel 6).
 4. **Nicht löschbare Testdaten:** Tempus kennt kein Löschen von Personen und Projekten. Die Konten `tvzes.eintritt` und
    `tvzes.lohn` sowie das Projekt «TV-ZES Testprojekt P4» bleiben deshalb in der Testumgebung. Die HR-Stundenliste zeigt
@@ -216,7 +216,7 @@ Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und 
    mit einem unabhängigen Rechenorakel geprüft (statt Excel); die Bestätigung durch das Personalbüro ist offen. Statt einer
    Datenbanksicherung (TK-A4) entfernt das Aufräumskript vor und nach jedem Lauf alle Testdaten und stellt den
    Ausgangsstand aus `testdaten/ausgangsstand.json` wieder her.
-8. **Fehlerverwaltung:** Fehlerberichte in `berichte/fehler.json` / `Fehlerberichte.md` (FB-01 bis FB-20) statt Jira.
+8. **Fehlerverwaltung:** Fehlerberichte in `berichte/fehler.json` / `Fehlerberichte.md` (FB-01 bis FB-21) statt Jira.
 9. **Testzyklus 2:** Der geplante Zyklus (Nachtest nach Korrekturlieferung bis 15.12.2026) hat nicht stattgefunden, weil
    keine Korrektur geliefert wurde. Er folgt nach der Korrekturlieferung (Kapitel 9); der Nachtest-Ablauf ist mit einem
    Probelauf erprobt.
