@@ -1,8 +1,8 @@
 # Manuelle Testfälle TV-ZES (wiederholbar)
 
 Diese Testfälle lassen sich nicht sinnvoll automatisieren: Sie brauchen Menschen, echte Geräte oder Unterlagen des
-Betreibers. Sie sind so beschrieben, dass jedes Teammitglied sie gleich durchführen kann. **Stand 19.12.2026: noch nicht
-durchgeführt.** Im Abschlussbericht stehen sie als offene Prüfungen. Die Ergebnisse tragt ihr in die Protokolltabelle am
+Betreibers. Sie sind so beschrieben, dass jedes Teammitglied sie gleich durchführen kann. **Stand 20.12.2026: noch nicht
+durchgeführt, geplant für 21. und 22.12.2026 (Testzyklus 2).** Im Abschlussbericht stehen sie als offene Prüfungen. Die Ergebnisse tragt ihr in die Protokolltabelle am
 Ende ein (Status: bestanden / nicht bestanden / blockiert).
 
 Allgemeine Vorbedingungen: Testumgebung `https://g06.ina3c.gbssg.ch`, Software 1.1.0 (Frontend-Stand 26.11.2026,
@@ -27,7 +27,7 @@ tempus.js-Hash `fe03e9264b4702ee`). Vor dem Test `dotnet run --project TvZes.Wer
 |---|---|
 | Methode | Beobachtungstest (Thinking aloud) mit 3 Personen ohne Tempus-Kenntnis |
 | Schritte | Aufgabe mündlich stellen: «Erfasse deine Arbeit von gestern 08:00–12:00 auf Kundenportal und beantrage Ferien für den 11.01.2027.» Keine Hilfe geben. Beobachten und notieren, wo die Person stockt. |
-| Soll | Alle 3 lösen beide Aufgaben ohne Hilfe. |
+| Soll | 3 von 3 Personen lösen beide Aufgaben ohne Hilfe innert 5 Minuten (NFA-IF-02). Zeit je Person mit Stoppuhr messen. |
 | Aufräumen | Ferienantrag zurückziehen, Buchung löschen. |
 
 ## TF-KO-01-02 · Echtes Smartphone iOS/Safari und Android/Chrome (NFA-KO-01, Prio 1)
@@ -42,7 +42,7 @@ tempus.js-Hash `fe03e9264b4702ee`). Vor dem Test `dotnet run --project TvZes.Wer
 
 | | |
 |---|---|
-| Automatisch | `TVZES_FIREFOX=1 dotnet test TvZes.Tests --filter "DisplayName~stichprobe-firefox"` auf einem Rechner, auf dem Firefox starten darf (TF-KO-01-01 und TF-RE-01-01 in der Umgebung stichprobe-firefox). |
+| Automatisch | `$env:TVZES_FIREFOX="1"; dotnet test TvZes.Tests --filter "DisplayName~stichprobe-firefox"` auf einem Rechner, auf dem Firefox starten darf (TF-KO-01-01 und TF-RE-01-01 in der Umgebung stichprobe-firefox). |
 | Manuell | Alternativ TF-KO-01-01 im aktuellen Firefox und in der Vorgängerversion von Hand durchführen. |
 
 ## TF-ZU-04-01 · Hinweis nach automatischer Abmeldung (NFA-ZU-04, Prio 2)
@@ -57,27 +57,55 @@ tempus.js-Hash `fe03e9264b4702ee`). Vor dem Test `dotnet run --project TvZes.Wer
 
 | | |
 |---|---|
-| Methode | Dokumentenprüfung und Interview mit dem Betreiber (LME AG / Entwicklungsteam) |
+| Methode | Review der Lösch- und Archivierungseinstellungen mit dem Entwicklungsteam (NFA-RE-02), ergänzt durch Dokumentenprüfung |
 | Prüfpunkte | 1. Gibt es eine Lösch- oder Archivfunktion? (In der Oberfläche fehlt sie, es gibt kein Löschen von Personen.) 2. Backup-Konzept und Aufbewahrungsdauer der SQLite-Datenbank. 3. Ist ein Datum vor dem Eintritt bzw. bis 2000 abrufbar (Monatsauswahl 2000-01 bis 2099-12)? |
-| Soll | Schriftlich bestätigt: Arbeitszeitdaten sind mindestens 5 Jahre nach Ablauf abrufbar (ArGV 1 Art. 73). |
+| Soll | Schriftlich bestätigt: keine automatische Löschung von Arbeitszeitdaten vor Ablauf von 5 Jahren (Art. 46 ArG, Art. 73 Abs. 2 ArGV 1) und von Projektsummen vor Ablauf von 10 Jahren ab Ende des Geschäftsjahres (Art. 958f OR). |
 
-## TF-SI-09-01 · Mitternacht und Zeitumstellung (Tempus-PH F05, ergänzend)
+## TF-VA-02-02 · Mitternacht und Zeitumstellung (FA-VA-02, Tempus-PH F05, ergänzend)
 
 | | |
 |---|---|
-| Schritte | Buchung 22:00–02:00 versuchen. Danach am 28.03.2027 (Sommerzeit) 01:30–03:30 erfassen. |
-| Soll | Klare Meldung bzw. richtige Dauer. Tempus lässt nur Buchungen innerhalb eines Tages zu. Wer über Mitternacht arbeitet, muss die Zeit auf zwei Buchungen aufteilen. Das ist mit dem Auftraggeber zu klären. |
+| Methode | Grenzwertanalyse (Tagesgrenze, Wechsel Sommer-/Winterzeit) |
+| Testperson | TP-01 (nora.keller) |
+| Vorbedingung | Oktober 2026 ist nicht abgeschlossen (sonst zuerst durch HR öffnen lassen). |
+| Schritte | 1. Buchung am 18.12.2026 22:00–02:00 versuchen, Bemerkung `TVZES-M-VA02a`. 2. Buchung am 25.10.2026 (Umstellung auf Winterzeit, Uhr springt um 03:00 auf 02:00) 01:30–03:30, Pause 0, Bemerkung `TVZES-M-VA02b`. 3. Netto-Dauer in Buchungsjournal und Tagesauswertung ablesen. 4. Beide Buchungen löschen. |
+| Soll | 1: verständliche Meldung, dass über Mitternacht zwei Buchungen nötig sind. 2: Dauer 3 h 00 min (tatsächlich gearbeitete Zeit) oder ein Hinweis auf die Zeitumstellung. |
+| Hinweis | Die Sommerzeit-Umstellung (29.03.2026) liegt vor dem Beginn der Buchungen (01.10.2026), die nächste (28.03.2027) in der Zukunft (FA-VA-05). Deshalb wird nur die Umstellung im Herbst geprüft. |
+
+## TF-VA-06-02 · Verständlichkeit der Fehlermeldungen (FA-VA-06, NFA-ZU-03, Prio 1)
+
+| | |
+|---|---|
+| Methode | Expertenbeurteilung durch zwei Tester unabhängig voneinander, danach Abgleich |
+| Testperson | TP-01 (nora.keller), Desktop Edge |
+| Schritte | Im Dialog «Zeit erfassen» nacheinander auslösen und die angezeigte Meldung wörtlich notieren: 1. Datum leer. 2. Beginn leer. 3. Ende 07:59 bei Beginn 08:00. 4. Überschneidung mit bestehender Buchung. 5. Pause gleich lang wie Anwesenheit. 6. Pause als Text («abc»). 7. Datum morgen. 8. Verbindung offline (Entwicklerwerkzeuge → Netzwerk → Offline) und speichern. |
+| Bewertung je Meldung | Gemäss FA-VA-06: a) auf Deutsch, keine technische Meldung (Stacktrace, SQL-Fehler, Fehlercode ohne Erklärung); b) nennt das betroffene Feld; c) nennt die Ursache; d) enthält einen Korrekturhinweis. Zusätzlich (FA-VA-07): e) Eingaben bleiben erhalten. Je Kriterium ja/nein mit kurzer Begründung. |
+| Soll | Jede der 8 Meldungen erfüllt a) bis e) (FA-VA-06: «Jede Meldung … enthält Feld, Ursache und Korrekturhinweis»). |
+| Bezug | Ergänzt die automatisierten Fälle TF-VA-01-01, TF-VA-04-01, TF-VA-07-02, TF-ZU-03-01 (FB-10, FB-11) um das Urteil eines Menschen (TK 4.1). |
+
+## TF-EX-01 · Explorative Session «unterwegs» (TK 4.1, 4.2; NFA-KO-01, NFA-ZU-03)
+
+| | |
+|---|---|
+| Methode | Explorativer Test, Session 60 min, ein Tester, Notizen laufend |
+| Charter | «Erkunde die Zeiterfassung auf dem eigenen Smartphone über Mobilfunk, um Probleme bei Darstellung, Bedienung mit dem Daumen und schlechter Verbindung zu finden.» |
+| Testperson | Gerätekonto des Testers (`testpersonen.json → geraete`) |
+| Ideen | Querformat, grosse Systemschrift, Tastatur verdeckt Felder, Stempeluhr starten und App wechseln, Zurück-Taste im Dialog, Verbindung im Lift/Tunnel, doppeltes Tippen auf «Speichern», Monatsauswertung auf schmalem Bildschirm. |
+| Ergebnis | Session-Notiz mit Start/Ende, Gerät, Abgedecktem, Auffälligkeiten; jede Auffälligkeit wird einem bestehenden FB zugeordnet oder als neuer Fehlerbericht erfasst. |
+| Soll | Session dokumentiert; keine Auffälligkeit ohne Zuordnung. |
 
 ---
 
 ## Protokoll manuelle Durchführung
 
-| Datum | Tester | TF-ID | Gerät / Browser / Version | Ist-Ergebnis | Status | Fehler-ID |
-|---|---|---|---|---|---|---|
-| | | TF-IF-01-01 | | | | |
-| | | TF-IF-02-01 | | | | |
-| | | TF-KO-01-02 | | | | |
-| | | TF-KO-03-01 | | | | |
-| | | TF-ZU-04-01 | | | | |
-| | | TF-RE-02-01 | | | | |
-| | | TF-SI-09-01 | | | | |
+| Geplant | Datum | Tester | TF-ID | Gerät / Browser / Version | Ist-Ergebnis | Status | Fehler-ID |
+|---|---|---|---|---|---|---|---|
+| 21.12.2026 | | | TF-IF-01-01 | | | | |
+| 21.12.2026 | | | TF-KO-01-02 | | | | |
+| 21.12.2026 | | | TF-KO-03-01 | | | | |
+| 21.12.2026 | | | TF-ZU-04-01 | | | | |
+| 21.12.2026 | | | TF-VA-02-02 | | | | |
+| 21.12.2026 | | | TF-VA-06-02 | | | | |
+| 22.12.2026 | | | TF-EX-01 | | | | |
+| 22.12.2026 | | | TF-IF-02-01 | | | | |
+| 22.12.2026 | | | TF-RE-02-01 | | | | |
