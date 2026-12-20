@@ -49,6 +49,7 @@ Edge und Chrome werden direkt verwendet. Nur für die Firefox-Stichprobe einmali
 | `dotnet run --project TvZes.Werkzeuge -- last gleichzeitig` | 50 Benutzer × 10 Einträge gleichzeitig, Wettlauf | 1 min |
 | `dotnet run --project TvZes.Werkzeuge -- last auswertung` | Auswertungen unter paralleler Last | < 1 min |
 | `dotnet run --project TvZes.Werkzeuge -- last dauer` | Dauerlast 50 Benutzer, 60 min (`--minuten=N` für kürzer) | 60 min |
+| `dotnet run --project TvZes.Werkzeuge -- last bewerten` | bewertet die gespeicherte Dauerlast (`ergebnisse/last-dauer.json`) nach den aktuellen Kriterien neu, ohne neue Messung | wenige Sekunden |
 | `dotnet run --project TvZes.Werkzeuge -- protokoll` | erzeugt `ergebnisse/Testprotokoll.md/.csv`, `TV-ZES_Testfaelle_und_Protokoll.xlsx`, `Rueckverfolgbarkeit.csv` und `berichte/Fehlerberichte.md` | Sekunden |
 | `dotnet run --project TvZes.Werkzeuge -- aufraeumen` | stellt den Ausgangszustand wieder her | Sekunden |
 | `dotnet run --project TvZes.Werkzeuge -- nachtest FB-01 [FB-02 …]` | Nachtest nach einer Korrektur: nur die Testfälle dieser Fehlerberichte (`alle` = alle) | 1–3 min |
