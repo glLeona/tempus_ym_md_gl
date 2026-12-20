@@ -26,7 +26,7 @@ Die Tests sind in **C# / .NET 10** geschrieben: xUnit v3 als Testrahmen, `HttpCl
 ## Voraussetzungen
 
 - .NET SDK 10, Microsoft Edge und Google Chrome installiert
-- Zugang zur Testumgebung (Eingangsschutz und Passwort der Testkonten, siehe `ina3c-g06.md`)
+- Zugang zur Testumgebung: Eingangsschutz und Passwort der Testkonten erhält das Team von der Lehrperson; sie gehören nur in `.env`
 
 Im Ordner `Tests`:
 
@@ -42,8 +42,8 @@ Edge und Chrome werden direkt verwendet. Nur für die Firefox-Stichprobe einmali
 
 | Befehl | Was | Dauer |
 |---|---|---|
-| `dotnet test TvZes.Tests --logger "trx;LogFileName=testlauf.trx" --results-directory ergebnisse` | alle Funktionstests: API + drei Nutzungsumgebungen | ca. 10 min |
-| `dotnet test TvZes.Tests --filter "FullyQualifiedName~.Api."` | nur API-Tests (TB-1, TB-2, TB-3) | ca. 7 min |
+| `dotnet test TvZes.Tests --logger "trx;LogFileName=testlauf.trx" --results-directory ergebnisse` | alle Funktionstests: API + drei Nutzungsumgebungen | ca. 5 min |
+| `dotnet test TvZes.Tests --filter "FullyQualifiedName~.Api."` | nur API-Tests (TB-1, TB-2, TB-3) | ca. 2 min |
 | `dotnet test TvZes.Tests --filter "FullyQualifiedName~.Ui."` | nur Oberflächentests | ca. 3 min |
 | `$env:TVZES_FIREFOX=1; dotnet test TvZes.Tests --filter "DisplayName~stichprobe-firefox"` | Firefox-Stichprobe (Prio 3), wo Firefox starten darf | 1 min |
 | `dotnet run --project TvZes.Werkzeuge -- last gleichzeitig` | 50 Benutzer × 10 Einträge gleichzeitig, Wettlauf | 1 min |
@@ -66,14 +66,18 @@ Jeder Testfall heisst wie im Testkonzept (`TF-<Bereich>-<Anforderung>-<lfd. Nr.>
 Methode, Testperson und Soll-Ergebnis und hält das beobachtete Ist-Ergebnis fest:
 
 ```csharp
-[Fact(DisplayName = "TF-AB-03-01 · Feiertage (Neujahr, Berchtoldstag) nicht als Arbeitstag")]
-public Task TF_AB_03_01() => Faelle.Ausfuehren(new Meta { Anforderung = "FA-AB-03", Prio = 1, Soll = "…" }, async f =>
+[Fact(DisplayName = "TF-AB-04-01 · Feiertag 25.12.2026 reduziert die Sollzeit auf 0")]
+public Task TF_AB_04_01()
 {
-    …
-    f.Ist($"…");                                    // Ist-Ergebnis fürs Protokoll
-    f.Weich.Gleich(tag.I("soll"), 0, "Soll am 01.01.");  // weiter prüfen, Fall wird trotzdem rot
-    f.Hart.Gleich(…);                               // bricht den Fall sofort ab
-});
+    var r = Ref("TF-AB-04-01");                      // Handrechnung aus testdaten/referenzwerte.json
+    return Faelle.Ausfuehren(new Meta { Anforderung = "FA-AB-04", Prio = 1, Soll = "…" }, async f =>
+    {
+        …
+        f.Ist($"Soll 25.12. = {fe.I("soll")} min, …");                    // Ist-Ergebnis fürs Protokoll
+        f.Weich.Gleich(fe.I("soll"), r.I("soll_feiertag"), "Soll am Feiertag");  // weiter prüfen, Fall wird trotzdem rot
+        f.Hart.Gleich(woche, r.I("soll_woche_21_25"), "Wochensoll");      // bricht den Fall sofort ab
+    });
+}
 ```
 
 Erwartete Werte kommen nie aus Tempus selbst, sondern aus `testdaten/referenzwerte.json` (von Hand gerechnet) und aus
@@ -97,8 +101,11 @@ Regressionstest ausführen und erst dann den Fehlerbericht schliessen.
 
 - Alle Testbuchungen und -anträge tragen eine Bemerkung, die mit `TVZES` beginnt. Das Aufräumen (`TvZes.Kern/Aufraeumen.cs`)
   läuft vor und nach jedem Testlauf automatisch: es löscht diese Daten, öffnet Abschlüsse und Lohnblätter von TP-13/TP-14,
-  setzt das Passwort von TP-15 zurück, stellt die Projektleitungen gemäss `testdaten/ausgangsstand.json` und den Plan von
-  TP-03 wieder her.
+  setzt das Passwort von TP-15 zurück und stellt Projektleitungen und Wochenpläne gemäss `testdaten/ausgangsstand.json`
+  wieder her.
+- Feste Testwerte stehen in `testdaten/`, nicht im Code: Testpersonen und Projekte (`testpersonen.json`; die Projekt-IDs
+  liest `TvZes.Kern/Projekte.cs` zur Laufzeit über den Namen), Handrechnungen (`referenzwerte.json`), Lastkonten und
+  Lasttage (`lastkonten.json`). Daten in der Zukunft berechnen die Tests aus dem Server-Datum.
 - Nicht löschbar (Tempus kennt kein Löschen von Personen und Projekten): die Testkonten `tvzes.eintritt`, `tvzes.lohn`
   und das Projekt «TV-ZES Testprojekt P4». Sie werden wiederverwendet, falls vorhanden.
 

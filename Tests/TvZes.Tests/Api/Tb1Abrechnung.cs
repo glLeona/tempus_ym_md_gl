@@ -109,6 +109,23 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
         f.Hart.Leer(fehler, "Abweichungen zur Referenzrechnung");
     });
 
+    /// <summary>Soll, Ist und Saldo Okt/Nov sowie die Vorträge Nov/Dez gegen die Handrechnung in referenzwerte.json.</summary>
+    async Task<(JsonNode Okt, JsonNode Nov, JsonNode Dez)> PruefeSaldoverlauf(Fallkontext f, int person, JsonNode r)
+    {
+        var okt = (await Hr.State(person, "2026-10"))["summary"]!;
+        var nov = (await Hr.State(person, "2026-11"))["summary"]!;
+        var dez = (await Hr.State(person, "2026-12"))["summary"]!;
+        foreach (var (m, s, name) in new[] { ("2026-10", okt, "Okt"), ("2026-11", nov, "Nov") })
+        {
+            f.Weich.Gleich(s.I("target"), r["soll"].I(m), $"Soll {name}");
+            f.Weich.Gleich(s.I("actual"), r["ist_ausgangsstand"].I(m), $"Ist {name}");
+            f.Weich.Gleich(s.I("balance"), r["saldo_ende"].I(m), $"Saldo Ende {name}");
+        }
+        f.Weich.Gleich(nov.I("carry"), r["saldo_ende"].I("2026-10"), "Vortrag Nov");
+        f.Weich.Gleich(dez.I("carry"), r["saldo_ende"].I("2026-11"), "Vortrag Dez");
+        return (okt, nov, dez);
+    }
+
     [Fact(DisplayName = "TF-AR-03-01 · Gleitzeitsaldo über drei Monate mit Anfangssaldo (Vollzeit)")]
     public Task TF_AR_03_01()
     {
@@ -118,17 +135,8 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
             Anforderung = "FA-AR-03, FA-AR-11", Prio = 1, Methode = "Referenzrechnung, Grenzwert negativer Saldo", Testperson = "TP-01 (nora.keller, Anfangssaldo +90 min)", Soll = r.S("rechnung"),
         }, async f =>
         {
-            var p = k.Id("TP-01");
-            var okt = (await Hr.State(p, "2026-10"))["summary"]!; var nov = (await Hr.State(p, "2026-11"))["summary"]!; var dez = (await Hr.State(p, "2026-12"))["summary"]!;
+            var (okt, nov, dez) = await PruefeSaldoverlauf(f, k.Id("TP-01"), r);
             f.Weich.Gleich(okt.I("carry"), r.I("anfangssaldo"), "Vortrag Okt = Anfangssaldo");
-            f.Weich.Gleich(okt.I("target"), r["soll"].I("2026-10"), "Soll Okt");
-            f.Weich.Gleich(okt.I("actual"), r["ist_ausgangsstand"].I("2026-10"), "Ist Okt");
-            f.Weich.Gleich(okt.I("balance"), r["saldo_ende"].I("2026-10"), "Saldo Ende Okt");
-            f.Weich.Gleich(nov.I("carry"), r["saldo_ende"].I("2026-10"), "Vortrag Nov");
-            f.Weich.Gleich(nov.I("target"), r["soll"].I("2026-11"), "Soll Nov");
-            f.Weich.Gleich(nov.I("actual"), r["ist_ausgangsstand"].I("2026-11"), "Ist Nov");
-            f.Weich.Gleich(nov.I("balance"), r["saldo_ende"].I("2026-11"), "Saldo Ende Nov");
-            f.Weich.Gleich(dez.I("carry"), r["saldo_ende"].I("2026-11"), "Vortrag Dez");
             // FA-AR-11: eigene Sicht = Sicht Personalbüro
             await using var nora = await Sitzung.An("TP-01");
             var eigen = (await nora.State(null, "2026-11"))["summary"];
@@ -147,13 +155,8 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
         }, async f =>
         {
             var p = k.Id("TP-02");
-            var okt = (await Hr.State(p, "2026-10"))["summary"]!; var nov = (await Hr.State(p, "2026-11"))["summary"]!; var dez = (await Hr.State(p, "2026-12"))["summary"]!;
+            var (okt, nov, dez) = await PruefeSaldoverlauf(f, p, r);
             var liste = await k.HrZeile("2026-11", p);
-            f.Weich.Gleich(okt.I("balance"), r["saldo_ende"].I("2026-10"), "Saldo Ende Okt");
-            f.Weich.Gleich(nov.I("target"), r["soll"].I("2026-11"), "Soll Nov");
-            f.Weich.Gleich(nov.I("actual"), r["ist_ausgangsstand"].I("2026-11"), "Ist Nov");
-            f.Weich.Gleich(nov.I("balance"), r["saldo_ende"].I("2026-11"), "Saldo Ende Nov");
-            f.Weich.Gleich(dez.I("carry"), r["saldo_ende"].I("2026-11"), "Vortrag Dez");
             f.Weich.Gleich(liste?["sum"].I("balance"), r["saldo_ende"].I("2026-11"), "Stundenliste HR = Monatsauswertung");
             f.Ist($"Saldo Ende Okt {okt.I("balance")}, Ende Nov {nov.I("balance")} ({FmtH(nov.I("balance"))}), Vortrag Dez {dez.I("carry")}, Stundenliste HR {liste?["sum"].IOpt("balance")}");
         });
@@ -727,7 +730,7 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
         Soll = "HR erfasst für TP-19 Krankheit an einem Werktag im Folgemonat; der Eintrag erscheint bei TP-19 (nicht beim HR-Konto); HR kann ihn ändern und löschen.",
     }, async f =>
     {
-        var lucaId = (await Hr.State()).L("people").First(p => p.S("login") == Login("TP-19")).I("id");
+        var lucaId = k.Id("TP-19");
         var tag = ZukuenftigerMontag((await Hr.State()).S("today"));
         // Tempus kennt keinen Personenparameter für Anträge: Versuch über ?person= und über ein Feld im Körper
         var r = await Hr.Post($"api/absences?person={lucaId}", new { von = tag, bis = tag, kind = "Krankheit", note = "TVZES-AB-07", person = lucaId, owner = lucaId });

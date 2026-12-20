@@ -102,7 +102,6 @@ public sealed class Erwartung(Fallkontext fall, bool hart)
     }
 
     public void Gleich(object? ist, object? soll, string text) => Melden(SindGleich(ist, soll), $"{text}: erwartet {Zeigen(soll)}, tatsächlich {Zeigen(ist)}");
-    public void Ungleich(object? ist, object? nicht, string text) => Melden(!SindGleich(ist, nicht), $"{text}: darf nicht {Zeigen(nicht)} sein");
     public void Wahr(bool ok, string text) => Melden(ok, $"{text}: erwartet ja, tatsächlich nein");
     public void Falsch(bool wert, string text) => Melden(!wert, $"{text}: erwartet nein, tatsächlich ja");
     public void NichtNull(object? x, string text) => Melden(x is not null, $"{text}: nicht vorhanden");
