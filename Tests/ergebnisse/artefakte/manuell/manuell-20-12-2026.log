@@ -1,0 +1,8 @@
+Lauf 20.12.2026 22:25:01 +01:00, Tester GL, URL https://g06.ina3c.gbssg.ch
+TF-SI-09-01 22:00–02:00 am 2026-12-19: HTTP 400 «Das Ende muss am selben Tag nach dem Beginn liegen.»
+TF-SI-09-01 Aufteilung 22:00–24:00 am 2026-12-19: HTTP 204
+TF-SI-09-01 Zeitumstellung 28.03.2027 01:30–03:30: HTTP 400 «Arbeitstag liegt ausserhalb des zulässigen Zeitraums.»
+  aufgeräumt Buchung 2026-12-19 –: 204
+TF-ZU-04-01 Tab 2 abgemeldet, Anmeldeseite sichtbar
+TF-ZU-04-01 nach Speichern im Tab 1: Anmeldeseite sichtbar=True, Dialog noch offen=False, Notiz im Dialog=–, Meldungen: «Anmelden»
+TF-ZU-04-01 Buchungen vorher 0, nachher 0; TVZES-M-ZU04 gespeichert: False

@@ -1,8 +1,8 @@
 # Manuelle Testfälle TV-ZES (wiederholbar)
 
 Diese Testfälle lassen sich nicht sinnvoll automatisieren: Sie brauchen Menschen, echte Geräte oder Unterlagen des
-Betreibers. Sie sind so beschrieben, dass jedes Teammitglied sie gleich durchführen kann. **Stand 19.12.2026: noch nicht
-durchgeführt.** Im Abschlussbericht stehen sie als offene Prüfungen. Die Ergebnisse tragt ihr in die Protokolltabelle am
+Betreibers. Sie sind so beschrieben, dass jedes Teammitglied sie gleich durchführen kann. **Stand 20.12.2026: TF-ZU-04-01 und TF-SI-09-01
+durchgeführt, die übrigen noch nicht.** Im Abschlussbericht stehen sie als offene Prüfungen. Die Ergebnisse tragt ihr in die Protokolltabelle am
 Ende ein (Status: bestanden / nicht bestanden / blockiert).
 
 Allgemeine Vorbedingungen: Testumgebung `https://g06.ina3c.gbssg.ch`, Software 1.1.0 (Frontend-Stand 26.11.2026,
@@ -78,6 +78,6 @@ tempus.js-Hash `fe03e9264b4702ee`). Vor dem Test `dotnet run --project TvZes.Wer
 | | | TF-IF-02-01 | | | | |
 | | | TF-KO-01-02 | | | | |
 | | | TF-KO-03-01 | | | | |
-| | | TF-ZU-04-01 | | | | |
+| 20.12.2026, 22:25 | GL | TF-ZU-04-01 | Microsoft Edge 1920×1080 (Playwright), Konto chiara.bernasconi | Formular ausgefüllt (19.12., 08:00–12:00, Pause 15), im zweiten Tab abgemeldet, im ersten Tab «Speichern»: Tempus wechselt ohne Hinweis zur Anmeldeseite, die Eingaben sind verloren, keine Buchung gespeichert (Buchungen des Kontos im Dezember vorher 0, nachher 0). Beleg: ergebnisse/artefakte/manuell/TF-ZU-04-01-nach-speichern.png | nicht bestanden | – (Fehlerbericht noch nicht erfasst) |
 | | | TF-RE-02-01 | | | | |
-| | | TF-SI-09-01 | | | | |
+| 20.12.2026, 22:25 | GL | TF-SI-09-01 | API (HTTP), Konto TP-01 | 22:00–02:00: HTTP 400 «Das Ende muss am selben Tag nach dem Beginn liegen.»; Aufteilung 22:00–24:00: HTTP 204 (danach gelöscht). Zeitumstellung 28.03.2027 nicht prüfbar: HTTP 400 «Arbeitstag liegt ausserhalb des zulässigen Zeitraums.» (Datum in der Zukunft). Beleg: ergebnisse/artefakte/manuell/manuell-20-12-2026.log | bestanden (Mitternacht); Zeitumstellung blockiert | – |
