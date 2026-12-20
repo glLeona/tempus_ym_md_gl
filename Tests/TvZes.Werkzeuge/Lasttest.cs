@@ -206,20 +206,35 @@ public static class Lasttest
         erg["antwortzeitenMs"] = new JsonObject(proArt.Select(kv => KeyValuePair.Create(kv.Key, (JsonNode?)Stat(kv.Value))));
         erg["gesamt"] = gesamt;
         lock (verlauf) erg["verlauf"] = verlauf.DeepClone();
-        erg["bewertung"] = Json.O(new Dictionary<string, bool>
-        {
-            [$"p95 ≤ {P95Ms} ms"] = gesamt.IOpt("p95") <= P95Ms,
-            [$"Fehlerquote < {FehlerMaxProzent} %"] = quote < FehlerMaxProzent,
-            // Soll aus dem Testkonzept, nicht aus --minuten: ein verkürzter Lauf erfüllt das Kriterium nicht
-            [$"Dauer ≥ {DauerMin} min"] = tatsaechlich >= DauerMin - 0.5,
-        });
+        erg["bewertung"] = BewertungDauer(erg);
+        return erg;
+    }
+
+    // NFA-LE-01: p95 ≤ 2 s für jede der drei genannten Aktionen einzeln; NFA-ZU-01: Fehlerquote; Laufzeit aus dem Testkonzept
+    static readonly (string Art, string Name)[] AktionenLe01 = [("anmeldung", "Anmelden"), ("uebersicht", "Übersicht laden"), ("buchen", "Eintrag speichern")];
+    static JsonObject BewertungDauer(JsonNode erg)
+    {
+        var b = new JsonObject();
+        foreach (var (art, name) in AktionenLe01)
+            b[$"p95 {name} ≤ {P95Ms / 1000.0:0.#} s"] = erg["antwortzeitenMs"]?[art].IOpt("p95") <= P95Ms;
+        b[$"Fehlerquote < {FehlerMaxProzent} %"] = erg["fehlerquoteProzent"]!.GetValue<double>() < FehlerMaxProzent;
+        // Soll aus dem Testkonzept, nicht aus --minuten: ein verkürzter Lauf erfüllt das Kriterium nicht
+        b[$"Dauer ≥ {DauerMin} min"] = erg["minutenTatsaechlich"]!.GetValue<double>() >= DauerMin - 0.5;
+        return b;
+    }
+
+    // gespeicherte Messung der Dauerlast mit derselben Regel neu bewerten, ohne neuen Lauf
+    static JsonObject NeuBewertet()
+    {
+        var erg = JsonNode.Parse(File.ReadAllText(Path.Combine(Konfiguration.Ergebnisse, "last-dauer.json")))!.AsObject();
+        erg["bewertung"] = BewertungDauer(erg);
         return erg;
     }
 
     /// <summary>Führt eine Phase aus und schreibt last-&lt;phase&gt;.json/.md. Rückgabe: Anzahl nicht erfüllter Kriterien.</summary>
     public static async Task<int> Ausfuehren(string phase, string[] args)
     {
-        await Projekte.Laden();
+        if (phase != "bewerten") await Projekte.Laden(); // Neubewertung braucht keinen Server
         string Arg(string n, string d) => args.FirstOrDefault(a => a.StartsWith($"--{n}="))?.Split('=', 2)[1] ?? d;
         var plan = phase switch
         {
@@ -227,6 +242,7 @@ public static class Lasttest
             "auswertung" => [() => Auswertung(Arg("monat", "2026-11"))],
             "dauer" => [() => Dauer(double.Parse(Arg("minuten", DauerMin.ToString())))],
             "kurz" => [Gleichzeitig, () => Auswertung(Arg("monat", "2026-11")), () => Dauer(double.Parse(Arg("minuten", "5")))],
+            "bewerten" => [() => Task.FromResult(NeuBewertet())],
             _ => throw new ArgumentException("Phase unbekannt: " + phase),
         };
         var nichtErfuellt = 0;

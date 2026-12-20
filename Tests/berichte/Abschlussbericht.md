@@ -31,8 +31,8 @@ Sitzung 12 h Q01). Unser Pflichtenheft fordert sie aber.
 | TB-1 Abrechnung, Abwesenheiten, Lohn, Projektsummen | 25 | 13 | 12 | 0 | Berechnungen korrekt. Feiertage, Abwesenheitstypen, HR-Korrektur und Austritt fehlen. |
 | TB-2 Berechtigungen, Datenschutz | 84 | 69 | 15 | 0 | MA, PL und EL wie gefordert. Admin hat zu viele Rechte, HR zu wenige. |
 | TB-3 Zeiterfassung, drei Umgebungen | 31 | 18 | 13 | 0 | Erfassen, Ändern und Löschen in Edge, Chrome und Smartphone-Emulation in Ordnung. Meldungen, 360 px und Projektzuweisung mangelhaft. |
-| TB-4 Last und Integrität | 3 | 2 | 1 | 0 | Keine Datenverluste, Dauerlast 60 min stabil (Fehlerquote 0,12 %). Spitzenlast: HTTP 503 und p95 3,1 s. |
-| **Total** | **143** | **102** | **41** | **0** | 0 blockiert, 0 nicht ausgeführt |
+| TB-4 Last und Integrität | 3 | 1 | 2 | 0 | Keine Datenverluste, Dauerlast 60 min stabil (Fehlerquote 0,12 %), aber Anmeldung p95 4,7 s. Spitzenlast: HTTP 503 und p95 3,1 s. |
+| **Total** | **143** | **101** | **42** | **0** | 0 blockiert, 0 nicht ausgeführt |
 
 ¹ Die C#-Testsuite legt Durchführungen nur für die Umgebungen an, in denen ein Testfall vorgesehen ist (z. B. Funktionsumfang nur in Edge, Verbindungsverlust nur unterwegs). Deshalb gibt es keine «nicht anwendbar»-Zeilen mehr (Lauf 19.12.: 20). Zuordnung: TB-1 = AR, AB, LO, ZE-06 · TB-2 = BR, SI, PA, RE · TB-3 = übrige ZE, VA, KO, ZU-03, WA, Smoke-Test.
 
@@ -46,7 +46,7 @@ Der C#-Lauf vom 20.12.2026 hat die beiden Läufe vom 19.12.2026 (JavaScript-Fass
 
 | Prio | Anforderungen | erfüllt | nicht erfüllt | nicht getestet / nicht ausgeführt |
 |---|---|---|---|---|
-| 1 | 47 | 29 | 16 | 2 (NFA-IF-01, NFA-RE-02) |
+| 1 | 47 | 28 | 17 | 2 (NFA-IF-01, NFA-RE-02) |
 | 2 | 19 | 5 | 11 | 3 (NFA-IF-02, NFA-KO-03, NFA-ZU-04) |
 | 3 | 5 | 0 | 0 | 5 (Nicht-Ziel NZ-2) |
 
@@ -64,6 +64,7 @@ Der C#-Lauf vom 20.12.2026 hat die beiden Läufe vom 19.12.2026 (JavaScript-Fass
 | FA-BR-07, FA-BR-08 | Z3 | FB-07 hoch | Kein Austritt, kein Ferienanspruch, keine Kontodeaktivierung |
 | FA-BR-02 (F7 PL) | Z3 | FB-19 mittel | PL sieht nicht, wer abwesend ist |
 | NFA-ZU-02 | Z6 | FB-08 hoch | Gleichzeitige Anmeldung: 3 × HTTP 503; Speichern unter Spitzenlast p95 3,1 s (19.12.: 2 × HTTP 503, p95 11,2 s) |
+| NFA-LE-01 | Z6 | FB-08 hoch | Dauerlast: Anmeldung p95 4,7 s statt ≤ 2 s (Übersicht 1,6 s und Speichern 1,0 s erfüllt) |
 | NFA-ZU-03, FA-VA-06 | Z1 | FB-10 mittel | Verbindungsabbruch: Meldung «Failed to fetch» |
 | FA-VA-01, FA-VA-04, FA-VA-06 | Z1 | FB-11 mittel | Meldungen nennen das Feld nicht; Pause als Text ergibt leere Meldung |
 | NFA-KO-02 | Z1 | FB-12 mittel | 360 px: «Ändern»/«Löschen» nur mit seitlichem Scrollen erreichbar |
@@ -76,7 +77,7 @@ Der C#-Lauf vom 20.12.2026 hat die beiden Läufe vom 19.12.2026 (JavaScript-Fass
 
 ### RK-1 Falsche Soll-, Ist- oder Saldowerte (RZ 9) → **nicht freigeben**
 
-*Geprüft:* alle 50 Personen × Okt–Dez gegen das unabhängige Orakel (Wochenplan, Abwesenheiten, Buchungen), Teilzeit 50 %
+*Geprüft:* alle 52 Personen (50 + 2 Testkonten) × Okt–Dez gegen das unabhängige Orakel (Wochenplan, Abwesenheiten, Buchungen), Teilzeit 50 %
 und 60 %, Pensumwechsel am 16.11., Eintritt am 16.11., Anfangssaldo, 20 Buchungen mit ungeraden Minuten, Korrektur
 mit Nachführung von Projektsumme und Saldo, Monatsabschluss mit Sperre und Wiederöffnen, Lohnblatt (Abnahmebeispiel CHF
 225.00) und ungültige Beträge.
@@ -87,7 +88,7 @@ Militärabsenzen fehlen (FB-05), und Krankmeldungen kann HR nicht stellvertreten
 sind im HR-Export nicht unterscheidbar (FB-13), es droht also eine Lohnzuordnung zur falschen Person.
 
 *Empfehlung:* Feiertagskalender (mindestens Kanton SG) und Austrittsdatum **vor** der Einführung nachrüsten, danach
-TB-1 als Regressionstest wiederholen (`dotnet test TvZes.Tests --filter "FullyQualifiedName~.Api."`, ca. 7 min). Bis dahin keine Abrechnung über Tempus.
+TB-1 als Regressionstest wiederholen (`dotnet test TvZes.Tests --filter "FullyQualifiedName~Tb1Abrechnung"`, unter 1 min). Bis dahin keine Abrechnung über Tempus.
 
 ### RK-2 Unberechtigter Zugriff, Gesundheitsdaten (RZ 6) → **nicht freigeben**
 
@@ -119,14 +120,14 @@ Denkzeit 5–15 s).
 | Wettlauf 10 überlappende Buchungen | 1 gespeichert, 9 abgewiesen | ≤ 1 | erfüllt |
 | Speichern unter Spitzenlast | Median 1,8 s, p95 3,1 s | p95 ≤ 2 s | nicht erfüllt |
 | Auswertungen (5 parallel) | HR-Stundenliste max 2,2 s · Projektbericht max 2,1 s (je 25 Abfragen, 0 Fehler) | ≤ 5 s | erfüllt |
-| Dauerlast 60 min | 60,2 min, 50 Benutzer, 47 625 Anfragen, 59 Fehler (0,12 %), p95 gesamt 1,34 s (Anmeldung 4,68 s · Übersicht 1,63 s · Buchen 0,98 s · Löschen 0,96 s), max 80,2 s | p95 ≤ 2 s, Fehler < 1 % | erfüllt² |
+| Dauerlast 60 min | 60,2 min, 50 Benutzer, 47 625 Anfragen, 59 Fehler (0,12 %), p95 gesamt 1,34 s (Anmeldung 4,68 s · Übersicht 1,63 s · Buchen 0,98 s · Löschen 0,96 s), max 80,2 s | p95 je Aktion ≤ 2 s, Fehler < 1 % | **nicht erfüllt** (Anmeldung p95 4,68 s); Stabilität NFA-ZU-01 erfüllt² |
 
-² Wiederholung. Der erste Versuch (17:12–18:12) ist ungültig: Der Testrechner hatte zwischen 18:03 und 18:08 kein WLAN, alle Anfragen scheiterten schon im Client («An error occurred while sending the request»), Fehlerquote 3,96 %. Auch im gültigen Lauf fallen die 59 Fehler gebündelt in drei kurze WLAN-Aussetzer (18:37, 19:03–19:04, 19:07–19:08); die aufgezeichneten Beispiele sind alle Verbindungsfehler des Testrechners, keine Fehlerantworten des Servers. Die Anmeldung allein liegt mit p95 4,7 s über 2 s; das Abnahmekriterium bezieht sich auf alle Anfragen zusammen.
+² Wiederholung. Der erste Versuch (17:12–18:12) ist ungültig: Der Testrechner hatte zwischen 18:03 und 18:08 kein WLAN, alle Anfragen scheiterten schon im Client («An error occurred while sending the request»), Fehlerquote 3,96 %. Auch im gültigen Lauf fallen die 59 Fehler gebündelt in drei kurze Zeitfenster (18:37, 19:03–19:04, 19:07–19:08); die aufgezeichneten Beispiele sind alle Verbindungsfehler auf der Seite des Testrechners (vermutlich WLAN), keine Fehlerantworten des Servers. NFA-LE-01 verlangt p95 ≤ 2 s je Aktion (Anmelden, Übersicht laden, Eintrag speichern); die Anmeldung liegt mit p95 4,68 s darüber.
 
-*Empfehlung:* Unter realistischer Dauerlast (Denkzeit) erfüllt Tempus NFA-LE-01 und NFA-ZU-01. Die gleichzeitige Spitze (500 Schreibvorgänge innert 1 s) ist schärfer als der reale Monatsabschluss. Die
+*Empfehlung:* Unter realistischer Dauerlast (Denkzeit) ist Tempus stabil (NFA-ZU-01 erfüllt), Übersicht und Speichern sind schnell genug. Die Anmeldung braucht aber auch ohne Spitze p95 4,7 s (NFA-LE-01 nicht erfüllt, FB-08). Die gleichzeitige Spitze (500 Schreibvorgänge innert 1 s) ist schärfer als der reale Monatsabschluss. Die
 SQLite-Datenbank serialisiert Schreibzugriffe, und die PBKDF2-Anmeldung ist bewusst rechenintensiv. Auflagen: (1) Die
 Meldung «Datenbank momentan nicht verfügbar» darf im Betrieb nicht auftreten; dazu sind Wartezeit/Retry im Server
-anzupassen. (2) Messung auf der Produktivhardware wiederholen (`dotnet run --project TvZes.Werkzeuge -- last gleichzeitig`, `dotnet run --project TvZes.Werkzeuge -- last dauer`).
+anzupassen. (2) Anmeldung beschleunigen, z. B. PBKDF2-Aufwand prüfen oder parallele Anmeldungen begrenzen. (3) Messung auf der Produktivhardware wiederholen (`dotnet run --project TvZes.Werkzeuge -- last gleichzeitig`, `dotnet run --project TvZes.Werkzeuge -- last dauer`).
 
 ### RK-4 Unklare Anforderungen (RZ 6) → **Klärung mit dem Auftraggeber vor dem nächsten Testzyklus**
 
@@ -139,6 +140,33 @@ anzupassen. (2) Messung auf der Produktivhardware wiederholen (`dotnet run --pro
   Change Request im Pflichtenheft). Erst danach lässt sich die Freigabe neu beurteilen.
 * Die Softwareversion ist in der Anwendung nicht ablesbar (FB-18). Wir haben die Version deshalb über Datei-Hash und
   Last-Modified protokolliert.
+
+### RK-5 Erfassung im Homeoffice oder unterwegs scheitert (RZ 4) → **Freigabe mit Auflagen** (für diesen Bereich)
+
+*Geprüft:* Erfassen, Ändern, Löschen und Neuladen in Edge (Büro), Chrome (Homeoffice) und Smartphone-Emulation
+(unterwegs), Verbindungsabbruch beim Speichern, verlorene Antwort nach dem Speichern, Darstellung bei 360 px, keine
+Standortdaten, Zurück-Taste nach dem Abmelden.
+
+*Ergebnis:* Die Grundfunktionen arbeiten in allen drei Umgebungen, Buchungen bleiben nach dem Neuladen erhalten. Bei einem
+Verbindungsabbruch bleiben die Eingaben stehen und es entstehen keine Duplikate, die Meldung lautet aber nur «Failed to
+fetch» (FB-10). Bei 360 px liegen «Ändern» und «Löschen» ausserhalb des sichtbaren Bereichs (FB-12). Alle Personen können
+auf alle Projekte buchen (FB-06), was zu falschen Projektsummen führen kann.
+
+*Empfehlung:* FB-06, FB-10 und FB-12 vor der Einführung beheben, danach die Oberflächentests wiederholen
+(`dotnet test TvZes.Tests --filter "FullyQualifiedName~.Ui."`, ca. 3 min). Echte Smartphones manuell prüfen (TF-KO-01-02).
+
+### RK-6 Fehleingaben unverständlich gemeldet oder Daten überschrieben (RZ 4) → **Freigabe mit Auflagen** (für diesen Bereich)
+
+*Geprüft:* Pflichtfelder, Grenzwerte für Beginn, Ende und Pause, ungültige Datums- und Zeitformate, Überschneidungen,
+Zukunft und Datum vor Eintritt, eine Serie von 12 Fehleingaben mit Datenvergleich vorher/nachher, Ruhezeit, gleichzeitige
+Bearbeitung in zwei Sitzungen, Fehlermeldung im Formular.
+
+*Ergebnis:* Alle ungültigen Eingaben werden abgelehnt, die gespeicherten Daten bleiben unverändert (TF-VA-07-01). Die
+Meldungen nennen aber das Feld nicht, und «Pause» als Text ergibt eine leere Meldung (FB-11). Eine spätere Sitzung
+überschreibt eine Änderung ohne Hinweis (FB-09). Eine Warnung bei Ruhezeit unter 11 h fehlt (FB-15).
+
+*Empfehlung:* FB-09 und FB-11 vor der Einführung beheben, danach TB-3 wiederholen
+(`dotnet test TvZes.Tests --filter "FullyQualifiedName~Tb3Zeiterfassung"`, ca. 1 min).
 
 ## 5 Offene Fehler nach Schweregrad
 
@@ -157,7 +185,7 @@ Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und 
 | Bereich | Grund | Restrisiko / nächster Schritt |
 |---|---|---|
 | Echte Smartphones (iOS/Safari, Android/Chrome) | Windows-Sicherheit blockiert Playwright-WebKit/-Firefox; geprüft mit Chrome-Emulation iPhone 13 | Darstellungsfehler in Safari möglich → TF-KO-01-02 manuell |
-| Firefox-Stichprobe (NFA-KO-03) | wie oben | `TVZES_FIREFOX=1 dotnet test TvZes.Tests --filter "DisplayName~stichprobe-firefox"` auf anderem Rechner |
+| Firefox-Stichprobe (NFA-KO-03) | wie oben | `$env:TVZES_FIREFOX=1; dotnet test TvZes.Tests --filter "DisplayName~stichprobe-firefox"` auf anderem Rechner |
 | VPN im Homeoffice | kein VPN in der Testumgebung | Latenz-/Proxyeffekte ungeprüft |
 | Bedienbarkeit (NFA-IF-01/02) | braucht Testpersonen | manuelle Testfälle vorbereitet |
 | Aufbewahrung 5 Jahre (NFA-RE-02) | braucht Betreiberangaben | Interview/Dokumentenprüfung |
@@ -169,7 +197,7 @@ Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und 
 
 ## 7 Abweichungen vom Testkonzept
 
-1. **Werkzeug Lasttest:** Statt JMeter setzt ein C#-Programm (`TvZes.Werkzeuge/Lasttest.cs`) das Lastprofil aus TK 5.4 um
+1. **Werkzeug Lasttest:** Statt JMeter setzt ein C#-Programm (`TvZes.Werkzeuge/Lasttest.cs`) das Lastprofil aus TK 4.3 um
    (gleiche Benutzerzahl, Dauer, Kennzahlen p95 und Fehlerquote). So sind alle Tests in C# geschrieben und laufen ohne zusätzliche Java-Installation.
    Die Ergebnisse liegen als JSON/MD vor.
 2. **Automatisierungsgrad:** Das TK sieht vor allem manuelle Systemtests vor. Wir haben die wiederholbaren Prio-1-Fälle
@@ -179,6 +207,19 @@ Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und 
 4. **Nicht löschbare Testdaten:** Tempus kennt kein Löschen von Personen und Projekten. Die Konten `tvzes.eintritt` und
    `tvzes.lohn` sowie das Projekt «TV-ZES Testprojekt P4» bleiben deshalb in der Testumgebung. Die HR-Stundenliste zeigt
    dadurch 51 bzw. 52 statt 50 Personen.
+5. **Testkonten:** TP-05 (deaktiviert/Austritt) lässt sich in Tempus nicht herstellen (FB-07). Für R-AD (TP-11) und R-EL
+   (TP-08) gibt es nur je ein Konto, Annahme TK-A3 ist für diese Rollen nicht erfüllt; fremde Daten werden mit Konten
+   anderer Rollen geprüft. Projekte lassen sich nicht deaktivieren, P3 ist aktiv.
+6. **Testmonate:** Oktober bis Dezember 2026 statt September bis November, weil die Buchungen der Testumgebung am
+   1.10.2026 beginnen.
+7. **Referenzwerte und Zurücksetzen:** Die Referenzwerte stehen in `testdaten/referenzwerte.json` und werden zusätzlich
+   mit einem unabhängigen Rechenorakel geprüft (statt Excel); die Bestätigung durch das Personalbüro ist offen. Statt einer
+   Datenbanksicherung (TK-A4) entfernt das Aufräumskript vor und nach jedem Lauf alle Testdaten und stellt den
+   Ausgangsstand aus `testdaten/ausgangsstand.json` wieder her.
+8. **Fehlerverwaltung:** Fehlerberichte in `berichte/fehler.json` / `Fehlerberichte.md` (FB-01 bis FB-20) statt Jira.
+9. **Testzyklus 2:** Der geplante Zyklus (Nachtest nach Korrekturlieferung bis 15.12.2026) hat nicht stattgefunden, weil
+   keine Korrektur geliefert wurde. Er folgt nach der Korrekturlieferung (Kapitel 9); der Nachtest-Ablauf ist mit einem
+   Probelauf erprobt.
 
 ## 8 Vorkommnis während der Durchführung
 

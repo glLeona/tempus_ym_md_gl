@@ -414,7 +414,9 @@
     }
   ],
   "bewertung": {
-    "p95 ≤ 2000 ms": true,
+    "p95 Anmelden ≤ 2 s": false,
+    "p95 Übersicht laden ≤ 2 s": true,
+    "p95 Eintrag speichern ≤ 2 s": true,
     "Fehlerquote < 1 %": true,
     "Dauer ≥ 60 min": true
   }
