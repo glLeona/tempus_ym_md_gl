@@ -24,6 +24,14 @@ public static class Datum
     /// <summary>Ordinaler Vergleich zweier ISO-Daten (a &lt; b).</summary>
     public static bool Vor(string a, string b) => string.CompareOrdinal(a, b) < 0;
     public static bool VorOderGleich(string a, string b) => string.CompareOrdinal(a, b) <= 0;
+    /// <summary>Ein Montag sicher in der Zukunft: erster Montag ab dem 8. des Folgemonats, plus «wochen» Wochen.
+    /// Für Anträge, die nicht in einen offenen oder abgeschlossenen Monat fallen dürfen.</summary>
+    public static string ZukuenftigerMontag(string heute, int wochen = 0)
+    {
+        var d = Tag(NaechsterMonat(Monat(heute)) + "-08");
+        while (d.DayOfWeek != DayOfWeek.Monday) d = d.AddDays(1);
+        return Iso(d.AddDays(7 * wochen));
+    }
 
     /// <summary>Buchung in der Form, die PUT /api/entries erwartet (zum Ändern und Zurückstellen).</summary>
     public static JsonObject AlsEingabe(JsonNode e) => Json.O(new

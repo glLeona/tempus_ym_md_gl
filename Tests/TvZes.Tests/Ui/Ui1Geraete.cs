@@ -1,6 +1,7 @@
 // TB-3 Zeiterfassung in den drei Nutzungsumgebungen (PH NFA-KO-01/02, NFA-ZU-03, NFA-SI-05, NFA-RE-01, NFA-IF-03; TK 5.3)
 // Jeder Testfall läuft je Nutzungsumgebung: Büro (Edge, 1920 px), Homeoffice (Chrome, 1366 px), unterwegs (Smartphone-Emulation),
 // Stichprobe Firefox nur für die mit «Stichprobe» markierten Fälle. Jedes Gerät verwendet ein eigenes Konto (testdaten/testpersonen.json → geraete).
+using static TvZes.Tests.Infrastruktur.Pruefhilfen;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using static Microsoft.Playwright.Assertions;
@@ -68,7 +69,7 @@ public class Ui1Geraete(Testlauf lauf, Ui1Kontext k) : IClassFixture<Ui1Kontext>
             await Tab(page, "Arbeitszeiten");
             await Expect(page.Locator(".pill").First).ToHaveTextAsync(new Regex("Offen|Abgeschlossen"));
             var notiz = $"TVZES-KO-01 {u.Name}";
-            await ZeitErfassen(page, tag, "08:00", "12:30", 30, "Kundenportal", notiz);
+            await ZeitErfassen(page, tag, "08:00", "12:30", 30, Projekte.Name("P1"), notiz);
             await Expect(page.Locator("#notice")).ToHaveTextAsync("Änderung gespeichert.");
             var dauer = uhr.Elapsed.TotalSeconds;
             var z = Zeile(page, notiz);
@@ -111,12 +112,12 @@ public class Ui1Geraete(Testlauf lauf, Ui1Kontext k) : IClassFixture<Ui1Kontext>
         }, async (f, page) =>
         {
             var (api, tag) = await k.Fuer(u);
-            await api.Buchen(new { day = tag, from = "08:00", to = "10:00", projectId = 1, note = "TVZES-VA-07-02 bestehend" });
+            await api.Buchen(new { day = tag, from = "08:00", to = "10:00", projectId = P1, note = "TVZES-VA-07-02 bestehend" });
             var vorher = (await api.State(null, Monat(tag)))["entries"];
             await Anmelden(page, u.Konto);
             await MonatWaehlen(page, Monat(tag));
             await Tab(page, "Arbeitszeiten");
-            await ZeitErfassen(page, tag, "09:30", "11:00", 0, "Betrieb & Support", "TVZES-VA-07-02 neu");
+            await ZeitErfassen(page, tag, "09:30", "11:00", 0, Projekte.Name("P2"), "TVZES-VA-07-02 neu");
             var msg = page.Locator("#formerror");
             await Expect(msg).ToContainTextAsync(new Regex("überschneidet", RegexOptions.IgnoreCase));
             var meldung1 = await msg.TextContentAsync();
@@ -199,7 +200,7 @@ public class Ui1Geraete(Testlauf lauf, Ui1Kontext k) : IClassFixture<Ui1Kontext>
                 else await route.ContinueAsync();
             });
             const string notiz = "TVZES-ZU-03-02";
-            await ZeitErfassen(page, tag, "15:00", "16:00", 0, "Kundenportal", notiz);
+            await ZeitErfassen(page, tag, "15:00", "16:00", 0, Projekte.Name("P1"), notiz);
             await Expect(page.Locator("#formerror")).Not.ToBeEmptyAsync();
             var m1 = await page.Locator("#formerror").TextContentAsync() ?? "";
             await page.Locator("#dialog #submit").ClickAsync();
@@ -223,7 +224,7 @@ public class Ui1Geraete(Testlauf lauf, Ui1Kontext k) : IClassFixture<Ui1Kontext>
         }, async (f, page) =>
         {
             var (api, tag) = await k.Fuer(u);
-            await api.Buchen(new { day = tag, from = "17:00", to = "17:30", projectId = 1, note = "TVZES-KO-02 schmal" });
+            await api.Buchen(new { day = tag, from = "17:00", to = "17:30", projectId = P1, note = "TVZES-KO-02 schmal" });
             await page.SetViewportSizeAsync(360, 740);
             await Anmelden(page, u.Konto);
             await MonatWaehlen(page, Monat(tag));

@@ -17,13 +17,15 @@ namespace TvZes.Werkzeuge;
 public static class Lasttest
 {
     const string Notiz = "TVZES-LAST";
-    const string TagGleichzeitig = "2026-12-13", TagWettlauf = "2026-12-12", TagDauer = "2026-12-06"; // Wochenenden ohne Bestandsbuchungen
+    // Testtage aus testdaten/lastkonten.json: Wochenenden ohne Bestandsbuchungen
+    static readonly JsonNode Lastdaten = Konfiguration.Testdatei("lastkonten.json");
+    static readonly string TagGleichzeitig = Lastdaten["tage"].S("gleichzeitig"), TagWettlauf = Lastdaten["tage"].S("wettlauf"), TagDauer = Lastdaten["tage"].S("dauer");
     static readonly JsonNode Ziel = Konfiguration.Referenz["TB-4"] ?? new JsonObject();
     static int P95Ms => Ziel.IOpt("p95_ms") ?? 2000;
     static double FehlerMaxProzent => (Ziel["fehlerquote_max"]?.GetValue<double>() ?? 0.01) * 100;
     static int DauerMin => Ziel.IOpt("dauer_min") ?? 60;
     static int AuswertungMs => Ziel.IOpt("auswertung_max_ms") ?? 5000;
-    static List<string> Logins => Konfiguration.Testdatei("lastkonten.json")["konten"].Liste().Select(k => k is JsonValue ? k.GetValue<string>() : k.S("login")).ToList();
+    static List<string> Logins => Lastdaten["konten"].Liste().Select(k => k is JsonValue ? k.GetValue<string>() : k.S("login")).ToList();
 
     static JsonObject Stat(IEnumerable<double> werte)
     {
@@ -65,7 +67,7 @@ public static class Lasttest
             var von = 7 * 60 + i * 50;
             try
             {
-                var r = await s.Buchen(new { day = TagGleichzeitig, from = HhMm(von), to = HhMm(von + 45), projectId = 1, note = $"{Notiz} {ui}-{i}" });
+                var r = await s.Buchen(new { day = TagGleichzeitig, from = HhMm(von), to = HhMm(von + 45), projectId = Projekte.P1, note = $"{Notiz} {ui}-{i}" });
                 zeiten.Add(r.Ms);
                 if (!Ok(r)) fehler.Add($"{s.Login} #{i}: HTTP {r.Status} {r.Text[..Math.Min(120, r.Text.Length)]}");
             }
@@ -87,7 +89,7 @@ public static class Lasttest
         }
         // Wettlauf: 10 gleichzeitige, sich überschneidende Buchungen derselben Person
         var w = sitzungen[0];
-        var wr = await Task.WhenAll(Enumerable.Range(0, 10).Select(i => w.Buchen(new { day = TagWettlauf, from = "09:00", to = "10:00", projectId = 1, note = $"{Notiz} Wettlauf {i}" })));
+        var wr = await Task.WhenAll(Enumerable.Range(0, 10).Select(i => w.Buchen(new { day = TagWettlauf, from = "09:00", to = "10:00", projectId = Projekte.P1, note = $"{Notiz} Wettlauf {i}" })));
         var wGespeichert = (await w.State(null, Monat(TagWettlauf))).L("entries").Count(x => x.S("day") == TagWettlauf && x.S("note").StartsWith(Notiz));
         var geloescht = await Aufraeumen(sitzungen, TagGleichzeitig, TagWettlauf);
         await Task.WhenAll(sitzungen.Select(s => s.Abmelden()));
@@ -171,7 +173,7 @@ public static class Lasttest
                     var st = await s.Get($"api/state?month={Monat(TagDauer)}");
                     Messen("uebersicht", st.Ms, st.Status, st.Status == 200, st.Text);
                     var von = 6 * 60 + zyklus % 20 * 30;
-                    var b = await s.Buchen(new { day = TagDauer, from = HhMm(von), to = HhMm(von + 25), projectId = 1, note = $"{Notiz} Dauer" });
+                    var b = await s.Buchen(new { day = TagDauer, from = HhMm(von), to = HhMm(von + 25), projectId = Projekte.P1, note = $"{Notiz} Dauer" });
                     Messen("buchen", b.Ms, b.Status, Ok(b), b.Text);
                     var id = (await s.State(null, Monat(TagDauer))).L("entries").FirstOrDefault(e => e.S("day") == TagDauer && e.I("fromMin") == von && e.S("note").StartsWith(Notiz))?.IOpt("id");
                     if (id is not null) { var d = await s.Del($"api/entries/{id}"); Messen("loeschen", d.Ms, d.Status, Ok(d), d.Text); }
@@ -214,6 +216,7 @@ public static class Lasttest
     /// <summary>Führt eine Phase aus und schreibt last-&lt;phase&gt;.json/.md. Rückgabe: Anzahl nicht erfüllter Kriterien.</summary>
     public static async Task<int> Ausfuehren(string phase, string[] args)
     {
+        await Projekte.Laden();
         string Arg(string n, string d) => args.FirstOrDefault(a => a.StartsWith($"--{n}="))?.Split('=', 2)[1] ?? d;
         var plan = phase switch
         {

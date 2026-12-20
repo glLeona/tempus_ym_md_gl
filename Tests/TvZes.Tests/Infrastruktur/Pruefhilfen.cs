@@ -11,6 +11,10 @@ namespace TvZes.Tests.Infrastruktur;
 
 public static class Pruefhilfen
 {
+    public static int P1 => Projekte.P1;
+    public static int P2 => Projekte.P2;
+    public static int P3 => Projekte.P3;
+
     // FA-VA-06: Meldung deutsch, ohne technische Details
     const string Technisch = @"exception|stack|trace|sqlite|sql|null reference|at [A-Z]\w+\.|\bline \d+|System\.|HTTP \d{3}|undefined|NaN";
 
@@ -30,6 +34,8 @@ public static class Pruefhilfen
     /// <summary>Probe, die nach der Berechtigungsprüfung an einer fachlichen Regel scheitert: 400 = erlaubt, 403 = verweigert.</summary>
     public static bool Autorisiert400(Antwort r) => r.Status == 400 || (r.Status != 403 && Erlaubt(r));
 
+    /// <summary>Anzeigename der Testperson, wie ihn der Server führt (nicht fest im Test).</summary>
+    public static string Name(this IEnumerable<JsonNode> leute, string tp) => leute.First(p => p.S("login") == Login(tp)).S("name")!;
     public static int Id(this IEnumerable<JsonNode> leute, string tp) => leute.FirstOrDefault(p => p.S("login") == Login(tp))?.I("id") ?? 0;
 
     public static async Task<JsonNode> Projektbericht(Sitzung s, string monat)

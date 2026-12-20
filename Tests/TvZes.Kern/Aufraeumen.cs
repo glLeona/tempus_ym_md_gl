@@ -88,7 +88,8 @@ public static class Aufraeumen
         }
 
         // 4. Projektleitungen auf den festgehaltenen Ausgangsstand (testdaten/ausgangsstand.json), übrige Projekte ohne Leitung.
-        var leitung = Konfiguration.Testdatei("ausgangsstand.json")["projektleitungen"]!.AsObject();
+        var ausgang = Konfiguration.Testdatei("ausgangsstand.json");
+        var leitung = ausgang["projektleitungen"]!.AsObject();
         foreach (var pr in (await admin.State()).L("projects"))
         {
             int? soll = leitung[pr.S("name")]?.GetValue<string>() is { } l && nachLogin.TryGetValue(l, out var lp) ? lp.I("id") : null;
@@ -99,14 +100,17 @@ public static class Aufraeumen
             }
         }
 
-        // 5. Wochenplan TP-03: ein im Test gesetzter Plan ab 16.11.2026 wird auf 100 % zurückgestellt.
-        if (nachLogin.TryGetValue(Konfiguration.Login("TP-03"), out var tp3))
+        // 5. Wochenpläne gemäss testdaten/ausgangsstand.json (ein Test setzt für TP-03 einen anderen Plan)
+        foreach (var (tp, w) in ausgang["wochenplaene"]!.AsObject())
         {
-            var plan = (await admin.State(tp3.I("id"), "2026-11")).L("plans").FirstOrDefault(x => x.S("since") == "2026-11-16");
-            if (plan is not null && plan.S("minutes") != "480,480,480,480,480,0,0")
+            if (!nachLogin.TryGetValue(Konfiguration.Login(tp), out var person)) continue;
+            var seit = w.S("seit");
+            var minuten = w!["minuten"]!.AsArray().Select(x => x!.GetValue<int>()).ToArray();
+            var plan = (await admin.State(person.I("id"), Datum.Monat(seit))).L("plans").FirstOrDefault(x => x.S("since") == seit);
+            if (plan is not null && plan.S("minutes") != string.Join(",", minuten))
             {
-                await admin.Post($"api/people/{tp3.I("id")}/plan", new { since = "2026-11-16", minutes = new[] { 480, 480, 480, 480, 480, 0, 0 } });
-                log("Wochenplan TP-03 zurückgesetzt");
+                await admin.Post($"api/people/{person.I("id")}/plan", new { since = seit, minutes = minuten });
+                log($"Wochenplan {tp} zurückgesetzt");
             }
         }
         log($"Aufgeräumt: {geloescht} Buchungen, {antraege} Anträge.");

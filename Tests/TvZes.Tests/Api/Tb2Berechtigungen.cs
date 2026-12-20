@@ -46,9 +46,9 @@ public class Tb2Berechtigungen(Tb2Kontext k) : IClassFixture<Tb2Kontext>
         new(1, "Eigene Arbeitszeiten und Abwesenheiten erfassen, ändern, löschen (offener Monat)", Alle, async (s, _, _) =>
         {
             var d = await Testtage.FreierTag(s);
-            var a = await s.Buchen(new { day = d, from = "07:00", to = "07:30", projectId = 1, note = "TVZES-BR-02" });
+            var a = await s.Buchen(new { day = d, from = "07:00", to = "07:30", projectId = P1, note = "TVZES-BR-02" });
             var e = (await s.State(null, Monat(d))).L("entries").FirstOrDefault(x => x.S("note") == "TVZES-BR-02");
-            var b = e is null ? null : await s.Put($"api/entries/{e.I("id")}", new { day = d, from = "07:00", to = "07:45", pause = 0, projectId = 2, note = "TVZES-BR-02" });
+            var b = e is null ? null : await s.Put($"api/entries/{e.I("id")}", new { day = d, from = "07:00", to = "07:45", pause = 0, projectId = P2, note = "TVZES-BR-02" });
             var c = e is null ? null : await s.Del($"api/entries/{e.I("id")}");
             return (Erlaubt(a) && b is not null && Erlaubt(b) && c is not null && Erlaubt(c), $"POST {a.Status}, PUT {b?.Status ?? 0}, DELETE {c?.Status ?? 0}");
         }),
@@ -181,7 +181,7 @@ public class Tb2Berechtigungen(Tb2Kontext k) : IClassFixture<Tb2Kontext>
         var versuche = new List<(string Text, Antwort R)>
         {
             ("Journal TP-19 lesen", await nora.Get($"api/state?person={k.Luca}&month=2026-11")),
-            ("Buchung TP-19 ändern", await nora.Put($"api/entries/{e.I("id")}", new { day = e.S("day"), from = "00:00", to = "23:00", pause = 0, projectId = 1, note = "manipuliert" })),
+            ("Buchung TP-19 ändern", await nora.Put($"api/entries/{e.I("id")}", new { day = e.S("day"), from = "00:00", to = "23:00", pause = 0, projectId = P1, note = "manipuliert" })),
             ("Buchung TP-19 löschen", await nora.Del($"api/entries/{e.I("id")}")),
             ("Lohnblatt TP-19 lesen", await nora.Get($"api/hr/slip/{k.Luca}?month=2026-11")),
             ("Monat TP-19 abschliessen", await nora.Post($"api/people/{k.Luca}/close", new { month = "2026-10", closed = true })),
@@ -208,7 +208,7 @@ public class Tb2Berechtigungen(Tb2Kontext k) : IClassFixture<Tb2Kontext>
                 refw[key] = refw.GetValueOrDefault(key) + Netto(e);
             }
         var res = new List<string>();
-        foreach (var (tp, erwartet) in new[] { ("TP-06", "Kundenportal"), ("TP-07", "Betrieb & Support"), ("TP-07b", "Interne Weiterbildung") })
+        foreach (var (tp, erwartet) in new[] { ("TP-06", Projekte.Name("P1")), ("TP-07", Projekte.Name("P2")), ("TP-07b", Projekte.Name("P3")) })
         {
             await using var s = await Sitzung.An(tp);
             var rep = (await s.Get("api/project-report?month=2026-11")).Json!;
@@ -261,14 +261,15 @@ public class Tb2Berechtigungen(Tb2Kontext k) : IClassFixture<Tb2Kontext>
     {
         await using var olivia = await Sitzung.An("TP-02");
         var oid = k.Id("TP-02");
-        await olivia.Post("api/absences", new { von = "2027-02-01", bis = "2027-02-02", kind = "Krankheit", note = "TVZES-BR-05" });
+        var von = ZukuenftigerMontag((await olivia.State()).S("today"), 2);
+        await olivia.Post("api/absences", new { von, bis = PlusTage(von, 1), kind = "Krankheit", note = "TVZES-BR-05" });
         var res = new List<string>();
         try
         {
             foreach (var rolle in new[] { "R-MA", "R-PL", "R-EL" })
             {
                 var a = await k.S[rolle].Get($"api/state?person={oid}");
-                var b = rolle == "R-MA" ? "" : (await k.S[rolle].Get("api/project-report?month=2027-02")).Text;
+                var b = rolle == "R-MA" ? "" : (await k.S[rolle].Get($"api/project-report?month={Monat(von)}")).Text;
                 var sichtbar = (Erlaubt(a) && a.Text.Contains("Krankheit")) || b.Contains("Krankheit");
                 res.Add($"{rolle}: {(sichtbar ? "sichtbar" : "nicht sichtbar")} (state {a.Status})");
                 f.Weich.Falsch(sichtbar, $"{rolle} sieht Krankheit");
@@ -304,7 +305,7 @@ public class Tb2Berechtigungen(Tb2Kontext k) : IClassFixture<Tb2Kontext>
         var rep = (await k.S["R-EL"].Get($"api/project-report?month={Monat((await ad.State()).S("today"))}")).Json!;
         f.Weich.Wahr(rep.L("projekte").Any(p => p.I("id") == p4!.I("id")), "in Gesamtübersicht");
         // Leitungswechsel
-        var p3 = (await ad.State()).L("projects").First(p => p.S("name") == "Interne Weiterbildung");
+        var p3 = (await ad.State()).L("projects").First(p => p.I("id") == P3);
         await using var mara = await Sitzung.An("TP-07");
         await using var rafael = await Sitzung.An("TP-07b");
         async Task<bool> Sieht(Sitzung s) => (await s.Get("api/project-report?month=2026-11")).Json.L("projekte").Any(p => p.I("id") == p3.I("id"));
@@ -466,7 +467,7 @@ public class Tb2Berechtigungen(Tb2Kontext k) : IClassFixture<Tb2Kontext>
         await using var s = await Sitzung.An("TP-01");
         var d = await Testtage.FreierTag(s);
         var vorher = (await s.State(null, Monat(d))).L("entries").Count;
-        var body = new { day = d, from = "06:00", to = "06:30", pause = 0, projectId = 1, note = "TVZES-SI-07" };
+        var body = new { day = d, from = "06:00", to = "06:30", pause = 0, projectId = P1, note = "TVZES-SI-07" };
         var a = await s.Senden(HttpMethod.Post, "api/entries", body, ohneXTempus: true);
         var b = await s.Senden(HttpMethod.Post, "api/entries", body, new Dictionary<string, string> { ["Origin"] = "https://angreifer.example" });
         var nachher = (await s.State(null, Monat(d))).L("entries").Count;

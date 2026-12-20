@@ -1,5 +1,11 @@
 {
  "_hinweis": "Alle 50 Konten der Testumgebung (ina3c-g06.md) für TB-4",
+ "tage": {
+  "_hinweis": "Wochenenden ohne Bestandsbuchungen, damit Lastbuchungen nichts überschneiden",
+  "gleichzeitig": "2026-12-13",
+  "wettlauf": "2026-12-12",
+  "dauer": "2026-12-06"
+ },
  "konten": [
   "nora.keller",
   "luca.meier",

@@ -1,5 +1,7 @@
 // Smoke-Test (TK 7.1 Eintrittskriterium): Anmeldung mit jeder Rolle, einen Eintrag speichern, Monatsabrechnung einer Person öffnen.
 // Fällt er durch, wird die Version an das Entwicklungsteam zurückgegeben.
+using static TvZes.Tests.Infrastruktur.Pruefhilfen;
+
 namespace TvZes.Tests.Api;
 
 public class Tb0Smoke
@@ -22,7 +24,7 @@ public class Tb0Smoke
         }
         await using var nora = await Sitzung.An("TP-01");
         var d = await Testtage.FreierTag(nora);
-        var r = await nora.Buchen(new { day = d, from = "08:00", to = "08:30", projectId = 1, note = "TVZES-SMOKE" });
+        var r = await nora.Buchen(new { day = d, from = "08:00", to = "08:30", projectId = P1, note = "TVZES-SMOKE" });
         f.Hart.Gleich(r.Status, 204, $"Eintrag speichern ({r.Text})");
         var e = (await nora.State(null, Monat(d))).L("entries").FirstOrDefault(x => x.S("note") == "TVZES-SMOKE" && x.S("day") == d);
         f.Hart.NichtNull(e, "gespeicherter Eintrag");

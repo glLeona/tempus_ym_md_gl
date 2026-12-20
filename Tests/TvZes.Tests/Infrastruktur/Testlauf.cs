@@ -24,6 +24,7 @@ public sealed class Testlauf : IAsyncLifetime
         var u = await Ablage.UmgebungFesthalten();
         Console.WriteLine($"Testumgebung {u.S("url")} · Frontend {u.S("tempus_js_sha256")} · Stand {u.S("index_last_modified")}");
         await Aufraeumen.Ausfuehren();
+        await Projekte.Laden();
     }
 
     public async ValueTask DisposeAsync()

@@ -6,6 +6,9 @@
     "Interne Weiterbildung": "rafael.costa"
   },
   "projektleitungen_hinweis": "Die Leitung von «Interne Weiterbildung» wurde am 19.12.2026 um 20:04 durch einen Fehler im ersten Aufräumskript auf Mara Vogel gesetzt und um 20:1x auf Rafael Costa zurückgestellt. Der ursprüngliche Wert ist in Tempus nicht protokolliert (nur der neue Wert wird geloggt). Rafael Costa ist die Annahme: dritte Projektleitung, die im Server-Ausgangsstand zusätzlich zur Unterrichtsausgabe angelegt wurde. Mit der Lehrperson zu bestätigen.",
+  "wochenplaene": {
+    "TP-03": { "seit": "2026-11-16", "minuten": [480, 480, 480, 480, 480, 0, 0], "hinweis": "Ein Test setzt ab 16.11.2026 einen anderen Plan; das Aufräumen stellt diesen Plan wieder her." }
+  },
   "monatsabschluesse": "keine",
   "personen": 50, "projekte": 3,
   "buchungen_okt_nov": "Demobuchungen 1.10.–25.11.2026, Dezember ohne Buchungen"

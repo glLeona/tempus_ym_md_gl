@@ -54,20 +54,20 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
         }, async f =>
         {
             var repV = await k.Bericht();
-            var a = await Nora.Buchen(new { day = D, from = r.S("von"), to = r.S("bis"), pause = r.I("pause"), projectId = 1, note = "TVZES-ZE-01 Notiz äöü «»" });
+            var a = await Nora.Buchen(new { day = D, from = r.S("von"), to = r.S("bis"), pause = r.I("pause"), projectId = P1, note = "TVZES-ZE-01 Notiz äöü «»" });
             f.Hart.Gleich(a.Status, 204, $"Buchung speichern ({a.Text})");
             var st = await Nora.State(null, k.M);
             var e = st.L("entries").First(x => x.S("day") == D && x.S("note").StartsWith("TVZES-ZE-01"));
-            var erwartet = O(new { day = D, fromMin = 480, toMin = 750, pause = 30, projectId = 1, note = "TVZES-ZE-01 Notiz äöü «»" });
+            var erwartet = O(new { day = D, fromMin = 480, toMin = 750, pause = 30, projectId = P1, note = "TVZES-ZE-01 Notiz äöü «»" });
             foreach (var (feld, w) in erwartet) f.Hart.Gleich(e[feld], w, $"gespeicherter Wert {feld}");
             f.Weich.Gleich(Netto(e), r.I("netto"), "Netto");
             var tag = st.L("days").First(x => x.S("day") == D).I("arbeit");
             f.Weich.Gleich(tag, r.I("netto"), "Tageswert");
             var rep = await k.Bericht();
-            f.Weich.Gleich(k.Beitrag(rep, 1) - k.Beitrag(repV, 1), r.I("netto"), "Projektsumme");
+            f.Weich.Gleich(k.Beitrag(rep, P1) - k.Beitrag(repV, P1), r.I("netto"), "Projektsumme");
             var protokoll = st.L("audit").FirstOrDefault()?.S("action") ?? "";
             f.Weich.Enthaelt(protokoll, "erfasst", "Protokolleintrag");
-            f.Ist($"Buchung {e.I("id")} am {D}: {HhMm(e.I("fromMin"))}–{HhMm(e.I("toMin"))}, Pause {e.I("pause")}, Netto {Netto(e)}; Tageswert {tag}; Projektbericht +{k.Beitrag(rep, 1) - k.Beitrag(repV, 1)}; Protokoll «{protokoll}»");
+            f.Ist($"Buchung {e.I("id")} am {D}: {HhMm(e.I("fromMin"))}–{HhMm(e.I("toMin"))}, Pause {e.I("pause")}, Netto {Netto(e)}; Tageswert {tag}; Projektbericht +{k.Beitrag(rep, P1) - k.Beitrag(repV, P1)}; Protokoll «{protokoll}»");
         });
     }
 
@@ -81,24 +81,24 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
         var e = (await k.Tagesbuchungen()).FirstOrDefault(x => x.S("note").StartsWith("TVZES-ZE-01"));
         if (e is null)
         {
-            await Nora.Buchen(new { day = D, from = "08:00", to = "12:30", pause = 30, projectId = 1, note = "TVZES-ZE-01" });
+            await Nora.Buchen(new { day = D, from = "08:00", to = "12:30", pause = 30, projectId = P1, note = "TVZES-ZE-01" });
             e = (await k.Tagesbuchungen()).First(x => x.S("note").StartsWith("TVZES-ZE-01"));
         }
         var repV = await k.Bericht();
-        var r = await Nora.Put($"api/entries/{e.I("id")}", new { day = D, from = "07:30", to = "12:00", pause = 15, projectId = 2, note = "TVZES-ZE-04 geändert" });
+        var r = await Nora.Put($"api/entries/{e.I("id")}", new { day = D, from = "07:30", to = "12:00", pause = 15, projectId = P2, note = "TVZES-ZE-04 geändert" });
         f.Hart.Gleich(r.Status, 204, $"Änderung speichern ({r.Text})");
         var g = (await k.Tagesbuchungen()).First(x => x.I("id") == e.I("id"));
-        foreach (var (feld, w) in O(new { fromMin = 450, toMin = 720, pause = 15, projectId = 2, note = "TVZES-ZE-04 geändert" })) f.Hart.Gleich(g[feld], w, $"geänderter Wert {feld}");
+        foreach (var (feld, w) in O(new { fromMin = 450, toMin = 720, pause = 15, projectId = P2, note = "TVZES-ZE-04 geändert" })) f.Hart.Gleich(g[feld], w, $"geänderter Wert {feld}");
         var rep = await k.Bericht();
-        f.Weich.Gleich(k.Beitrag(rep, 1) - k.Beitrag(repV, 1), -240, "Projekt 1 nach Umbuchung");
-        f.Weich.Gleich(k.Beitrag(rep, 2) - k.Beitrag(repV, 2), 255, "Projekt 2 nach Umbuchung");
+        f.Weich.Gleich(k.Beitrag(rep, P1) - k.Beitrag(repV, P1), -240, "Projekt 1 nach Umbuchung");
+        f.Weich.Gleich(k.Beitrag(rep, P2) - k.Beitrag(repV, P2), 255, "Projekt 2 nach Umbuchung");
         var d = await Nora.Del($"api/entries/{e.I("id")}");
         f.Hart.Gleich(d.Status, 204, "Löschen");
         f.Hart.Falsch((await k.Tagesbuchungen()).Any(x => x.I("id") == e.I("id")), "Buchung nach Löschen noch vorhanden");
         var rep2 = await k.Bericht();
-        f.Weich.Gleich(k.Beitrag(rep2, 2) - k.Beitrag(repV, 2), 0, "Projekt 2 nach Löschen");
+        f.Weich.Gleich(k.Beitrag(rep2, P2) - k.Beitrag(repV, P2), 0, "Projekt 2 nach Löschen");
         f.Weich.Gleich(rep2.I("gesamt"), repV.I("gesamt") - 240, "Gesamtsumme nach Löschen");
-        f.Ist($"Geändert: {HhMm(g.I("fromMin"))}–{HhMm(g.I("toMin"))}, Pause {g.I("pause")}, Projekt {g.S("project")}, Netto {Netto(g)}; Projekt 1 {k.Beitrag(rep, 1) - k.Beitrag(repV, 1)}, Projekt 2 +{k.Beitrag(rep, 2) - k.Beitrag(repV, 2)}; gelöscht {d.Status}, Gesamt danach {rep2.I("gesamt")} (vorher {repV.I("gesamt")})");
+        f.Ist($"Geändert: {HhMm(g.I("fromMin"))}–{HhMm(g.I("toMin"))}, Pause {g.I("pause")}, Projekt {g.S("project")}, Netto {Netto(g)}; Projekt 1 {k.Beitrag(rep, P1) - k.Beitrag(repV, P1)}, Projekt 2 +{k.Beitrag(rep, P2) - k.Beitrag(repV, P2)}; gelöscht {d.Status}, Gesamt danach {rep2.I("gesamt")} (vorher {repV.I("gesamt")})");
     });
 
     [Fact(DisplayName = "TF-ZE-02-01 · Drei Buchungen auf drei Projekten am selben Tag")]
@@ -108,7 +108,7 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
         Soll = "3 Buchungen (08:00–10:00, 10:00–12:00 mit 15 min Pause, 13:00–17:30 mit 30 min) auf P1–P3 gespeichert; Tagestotal = 120 + 105 + 240 = 465.",
     }, async f =>
     {
-        foreach (var (von, bis, pause, pr) in new[] { ("08:00", "10:00", 0, 1), ("10:00", "12:00", 15, 2), ("13:00", "17:30", 30, 3) })
+        foreach (var (von, bis, pause, pr) in new[] { ("08:00", "10:00", 0, P1), ("10:00", "12:00", 15, P2), ("13:00", "17:30", 30, P3) })
             f.Hart.Gleich((await Nora.Buchen(new { day = D, from = von, to = bis, pause, projectId = pr, note = "TVZES-ZE-02" })).Status, 204, $"Buchung {von}–{bis}");
         var st = await Nora.State(null, k.M);
         var t = st.L("days").First(x => x.S("day") == D).I("arbeit");
@@ -149,7 +149,7 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
     }, async f =>
     {
         var vorher = await k.Schnappschuss();
-        var basis = O(new { day = D, from = "14:00", to = "15:00", pause = 0, projectId = 1, note = "TVZES-VA-01" });
+        var basis = O(new { day = D, from = "14:00", to = "15:00", pause = 0, projectId = P1, note = "TVZES-VA-01" });
         (string Feld, object Aenderung, string Muster)[] faelle = [("Datum", new { day = "" }, "datum"), ("Projekt", new { projectId = 0 }, "projekt"), ("Beginn", new { from = "" }, "beginn"), ("Ende", new { to = "" }, "ende")];
         var res = new List<string>();
         foreach (var (feld, aenderung, muster) in faelle)
@@ -173,7 +173,7 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
         var res = new List<string>();
         foreach (var (von, bis, ok) in new[] { ("08:00", "08:00", false), ("08:00", "07:59", false), ("08:00", "08:01", true), ("23:59", "24:00", true), ("24:00", "24:00", false) })
         {
-            var r = await Nora.Buchen(new { day = D, from = von, to = bis, projectId = 1, note = "TVZES-VA-02" });
+            var r = await Nora.Buchen(new { day = D, from = von, to = bis, projectId = P1, note = "TVZES-VA-02" });
             res.Add($"{von}–{bis}: {r.Beleg}");
             if (ok) f.Weich.Gleich(r.Status, 204, $"{von}–{bis}"); else f.PruefeMeldung(r);
         }
@@ -190,11 +190,11 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
         Soll = "Vorhanden 08:00–10:00. 09:30–11:00 abgelehnt mit Meldung «überschneidet»; 10:00–11:00 und 07:00–08:00 gespeichert; 07:59–08:01 abgelehnt.",
     }, async f =>
     {
-        f.Hart.Gleich((await Nora.Buchen(new { day = D, from = "08:00", to = "10:00", projectId = 1, note = "TVZES-VA-03" })).Status, 204, "Vorbedingung 08:00–10:00");
+        f.Hart.Gleich((await Nora.Buchen(new { day = D, from = "08:00", to = "10:00", projectId = P1, note = "TVZES-VA-03" })).Status, 204, "Vorbedingung 08:00–10:00");
         var res = new List<string>();
         foreach (var (von, bis, ok) in new[] { ("09:30", "11:00", false), ("10:00", "11:00", true), ("07:00", "08:00", true), ("07:59", "08:01", false), ("08:30", "09:00", false) })
         {
-            var r = await Nora.Buchen(new { day = D, from = von, to = bis, projectId = 2, note = "TVZES-VA-03" });
+            var r = await Nora.Buchen(new { day = D, from = von, to = bis, projectId = P2, note = "TVZES-VA-03" });
             res.Add($"{von}–{bis}: {r.Beleg}");
             if (ok) f.Weich.Gleich(r.Status, 204, $"{von}–{bis}"); else f.PruefeMeldung(r, "überschneid");
         }
@@ -210,7 +210,7 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
     }, async f =>
     {
         var vorher = await k.Schnappschuss();
-        var basis = O(new { day = D, from = "14:00", to = "15:00", pause = 0, projectId = 1, note = "TVZES-VA-04" });
+        var basis = O(new { day = D, from = "14:00", to = "15:00", pause = 0, projectId = P1, note = "TVZES-VA-04" });
         (string Text, object Aenderung)[] faelle =
         [
             ("Datum 31.02.2026", new { day = "31.02.2026" }), ("Datum 2026-02-31", new { day = "2026-02-31" }), ("Datum 2026-13-01", new { day = "2026-13-01" }), ("Datum abc", new { day = "abc" }),
@@ -235,8 +235,8 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
     }, async f =>
     {
         var heute = (await Nora.State()).S("today");
-        var morgen = await Nora.Buchen(new { day = PlusTage(heute, 1), from = "08:00", to = "09:00", projectId = 1, note = "TVZES-VA-05" });
-        var spaeter = await Nora.Buchen(new { day = heute, from = "23:58", to = "23:59", projectId = 1, note = "TVZES-VA-05" });
+        var morgen = await Nora.Buchen(new { day = PlusTage(heute, 1), from = "08:00", to = "09:00", projectId = P1, note = "TVZES-VA-05" });
+        var spaeter = await Nora.Buchen(new { day = heute, from = "23:58", to = "23:59", projectId = P1, note = "TVZES-VA-05" });
         f.PruefeMeldung(morgen);
         if (DateTime.Now.Hour < 23) f.PruefeMeldung(spaeter, "zukunft");
         var naechster = NaechsterMonat(Monat(heute)) + "-12";
@@ -254,12 +254,13 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
     }, async f =>
     {
         var res = new List<string>();
+        var zukunft = ZukuenftigerMontag((await Nora.State()).S("today"), 4);
         var faelle = new List<(string, Antwort)>
         {
-            ("Buchung 30.09.2026", await Nora.Buchen(new { day = "2026-09-30", from = "08:00", to = "09:00", projectId = 1, note = "TVZES" })),
-            ("Buchung 1999-12-31", await Nora.Buchen(new { day = "1999-12-31", from = "08:00", to = "09:00", projectId = 1, note = "TVZES" })),
+            ("Buchung 30.09.2026", await Nora.Buchen(new { day = "2026-09-30", from = "08:00", to = "09:00", projectId = P1, note = "TVZES" })),
+            ("Buchung 1999-12-31", await Nora.Buchen(new { day = "1999-12-31", from = "08:00", to = "09:00", projectId = P1, note = "TVZES" })),
             ("Antrag vor Eintritt", await Nora.Post("api/absences", new { von = "2026-09-28", bis = "2026-10-02", kind = "Ferien", note = "TVZES" })),
-            ("Antrag umgekehrt", await Nora.Post("api/absences", new { von = "2027-03-10", bis = "2027-03-09", kind = "Ferien", note = "TVZES" })),
+            ("Antrag umgekehrt", await Nora.Post("api/absences", new { von = PlusTage(zukunft, 1), bis = zukunft, kind = "Ferien", note = "TVZES" })),
         };
         foreach (var (text, r) in faelle) { res.Add($"{text}: {r.Status} «{r.Fehler}»"); f.PruefeMeldung(r); }
         f.Ist(string.Join(" | ", res));
@@ -273,7 +274,7 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
     }, async f =>
     {
         var res = new List<string>();
-        var basis = O(new { day = D, from = "15:00", to = "16:00", projectId = 1, note = "TVZES-VA-06" });
+        var basis = O(new { day = D, from = "15:00", to = "16:00", projectId = P1, note = "TVZES-VA-06" });
         async Task Fall(string text, object aenderung, bool ok, string? muster = null)
         {
             var r = await Nora.Buchen(basis.Mit(aenderung));
@@ -300,10 +301,10 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
         Soll = "Eine gültige Buchung bleibt nach 12 abgelehnten Eingaben (neu und Änderung) unverändert; Summen und Anzahl gleich; kein Protokolleintrag für abgelehnte Eingaben.",
     }, async f =>
     {
-        f.Hart.Gleich((await Nora.Buchen(new { day = D, from = "08:00", to = "10:00", projectId = 1, note = "TVZES-VA-07 gültig" })).Status, 204, "gültige Buchung");
+        f.Hart.Gleich((await Nora.Buchen(new { day = D, from = "08:00", to = "10:00", projectId = P1, note = "TVZES-VA-07 gültig" })).Status, 204, "gültige Buchung");
         var st0 = await Nora.State(null, k.M);
         var e = st0.L("entries").First(x => x.S("note") == "TVZES-VA-07 gültig");
-        var g = O(new { day = D, from = "08:00", to = "10:00", pause = 0, projectId = 1, note = "TVZES-VA-07 gültig" });
+        var g = O(new { day = D, from = "08:00", to = "10:00", pause = 0, projectId = P1, note = "TVZES-VA-07 gültig" });
         var n = 0;
         object[] aenderungen = [new { to = "07:00" }, new { from = "10:00" }, new { pause = 120 }, new { day = "2026-02-30" }, new { projectId = 99999 }, new { to = "25:00" }, new { note = new string('x', 301) }];
         foreach (var a in aenderungen) if ((await Nora.Put($"api/entries/{e.I("id")}", g.Mit(a))).Status == 400) n++;
@@ -329,9 +330,9 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
     }, async f =>
     {
         var d2 = await Testtage.FreierTag(Nora, vor: D); // Vortag ohne Buchungen
-        var a = await Nora.Buchen(new { day = d2, from = "13:00", to = "21:01", projectId = 1, note = "TVZES-VA-08" });
+        var a = await Nora.Buchen(new { day = d2, from = "13:00", to = "21:01", projectId = P1, note = "TVZES-VA-08" });
         var folgetag = PlusTage(d2, 1);
-        var b = await Nora.Buchen(new { day = folgetag, from = "08:00", to = "09:00", projectId = 1, note = "TVZES-VA-08" });
+        var b = await Nora.Buchen(new { day = folgetag, from = "08:00", to = "09:00", projectId = P1, note = "TVZES-VA-08" });
         foreach (var m in new[] { Monat(d2), Monat(folgetag) }.Distinct())
             foreach (var e in (await Nora.State(null, m)).L("entries").Where(x => x.S("note") == "TVZES-VA-08")) await Nora.Del($"api/entries/{e.I("id")}");
         f.Ist($"Speichern: {a.Status}/{b.Status}; Antwort ohne Inhalt (204), keine Warnung. Tempus prüft weder Ruhezeit noch Wochenhöchstarbeitszeit.");
@@ -348,10 +349,10 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
     {
         var pc = Nora;
         await using var handy = await Sitzung.An("TP-01");
-        f.Hart.Gleich((await pc.Buchen(new { day = D, from = "18:00", to = "19:00", projectId = 1, note = "TVZES-VA-09" })).Status, 204, "Vorbedingung Buchung 18:00–19:00");
+        f.Hart.Gleich((await pc.Buchen(new { day = D, from = "18:00", to = "19:00", projectId = P1, note = "TVZES-VA-09" })).Status, 204, "Vorbedingung Buchung 18:00–19:00");
         var e = (await k.Tagesbuchungen()).First(x => x.S("note") == "TVZES-VA-09");
-        var a = await pc.Put($"api/entries/{e.I("id")}", new { day = D, from = "18:00", to = "19:30", pause = 0, projectId = 1, note = "TVZES-VA-09 PC" });
-        var b = await handy.Put($"api/entries/{e.I("id")}", new { day = D, from = "18:00", to = "19:00", pause = 0, projectId = 2, note = "TVZES-VA-09 Handy" });
+        var a = await pc.Put($"api/entries/{e.I("id")}", new { day = D, from = "18:00", to = "19:30", pause = 0, projectId = P1, note = "TVZES-VA-09 PC" });
+        var b = await handy.Put($"api/entries/{e.I("id")}", new { day = D, from = "18:00", to = "19:00", pause = 0, projectId = P2, note = "TVZES-VA-09 Handy" });
         var ende = (await k.Tagesbuchungen()).First(x => x.I("id") == e.I("id"));
         await pc.Del($"api/entries/{e.I("id")}");
         f.Ist($"PC speichert 18:00–19:30: {a.Status}; Smartphone (veralteter Stand) speichert: {b.Status}; Endstand {HhMm(ende.I("fromMin"))}–{HhMm(ende.I("toMin"))}, Notiz «{ende.S("note")}» → Änderung vom PC ohne Hinweis überschrieben.");
@@ -372,9 +373,9 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
             var heute = (await s.State()).S("today");
             async Task<int> Anzahl() => (await s.State(null, Monat(heute))).L("entries").Count;
             var n0 = await Anzahl();
-            res.Add($"Start {(await s.Post("api/timer/start", new { projectId = 2, note = "TVZES-UHR" })).Status}");
+            res.Add($"Start {(await s.Post("api/timer/start", new { projectId = P2, note = "TVZES-UHR" })).Status}");
             f.Hart.Wahr((await s.State())["timer"] is JsonObject, "laufende Uhr angelegt");
-            var doppelt = await s.Post("api/timer/start", new { projectId = 1, note = "TVZES-UHR" });
+            var doppelt = await s.Post("api/timer/start", new { projectId = P1, note = "TVZES-UHR" });
             res.Add($"zweiter Start {doppelt.Beleg}");
             f.PruefeMeldung(doppelt, "läuft bereits");
             var sofort = await s.Post("api/timer/stop", new { pause = 0 });
@@ -390,11 +391,11 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
                 f.Weich.Falsch((await s.State())["timer"] is JsonObject, "Uhr nach Verwerfen noch aktiv");
                 f.Weich.Gleich(await Anzahl(), n0, "keine Buchung nach Verwerfen");
             }
-            f.Hart.Gleich((await s.Post("api/timer/start", new { projectId = 2, note = "TVZES-UHR" })).Status, 204, "erneuter Start");
+            f.Hart.Gleich((await s.Post("api/timer/start", new { projectId = P2, note = "TVZES-UHR" })).Status, 204, "erneuter Start");
             var start = (await s.State())["timer"].I("fromMin");
             await Task.Delay(TimeSpan.FromSeconds(62));
             // F03: Buchung, die sich mit der laufenden Uhr überschneidet (Startminute bis jetzt)
-            var ueber = await s.Buchen(new { day = heute, from = HhMm(start), to = HhMm(start + 1), projectId = 1, note = "TVZES-UHR" });
+            var ueber = await s.Buchen(new { day = heute, from = HhMm(start), to = HhMm(start + 1), projectId = P1, note = "TVZES-UHR" });
             res.Add($"Buchung über laufende Uhr {ueber.Beleg}");
             f.PruefeMeldung(ueber, "stempeluhr");
             var stopp = await s.Post("api/timer/stop", new { pause = 0 });

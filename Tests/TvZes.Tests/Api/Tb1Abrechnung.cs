@@ -247,7 +247,7 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
             var repVorher = await Projektbericht(El, "2026-11");
             var listeVorher = await k.HrZeile("2026-11", p);
             var original = AlsEingabe(e);
-            var anderesProjekt = e.I("projectId") == 1 ? 2 : 1;
+            var anderesProjekt = e.I("projectId") == P1 ? P2 : P1;
             var werte = new Dictionary<string, int>();
             try
             {
@@ -333,15 +333,15 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
     {
         await using var nora = await Sitzung.An("TP-01");
         var d = await Testtage.FreierTag(nora);
-        await nora.Buchen(new { day = d, from = "09:00", to = "10:00", projectId = 2, note = "TVZES-ZE-06-02" });
+        await nora.Buchen(new { day = d, from = "09:00", to = "10:00", projectId = P2, note = "TVZES-ZE-06-02" });
         var e = (await nora.State(null, Monat(d))).L("entries").First(x => x.S("note") == "TVZES-ZE-06-02");
-        await nora.Put($"api/entries/{e.I("id")}", new { day = d, from = "09:00", to = "10:30", pause = 0, projectId = 2, note = "TVZES-ZE-06-02" });
+        await nora.Put($"api/entries/{e.I("id")}", new { day = d, from = "09:00", to = "10:30", pause = 0, projectId = P2, note = "TVZES-ZE-06-02" });
         var audit = (await Hr.State(k.Id("TP-01"))).L("audit");
         await nora.Del($"api/entries/{e.I("id")}");
         var eintrag = audit.FirstOrDefault(a => a.S("action").Contains("korrigiert") && a.S("action").Contains(d));
         f.Hart.NichtNull(eintrag, "Protokolleintrag zur Korrektur");
         f.Weich.Passt(eintrag!.S("at"), @"^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", "Zeitpunkt");
-        f.Weich.Gleich(eintrag.S("actor"), "Nora Keller", "handelnde Person");
+        f.Weich.Gleich(eintrag.S("actor"), k.Leute.Name("TP-01"), "handelnde Person");
         f.Ist($"Protokoll: «{eintrag.S("at")} · {eintrag.S("actor")} · {eintrag.S("action")}». Neuer Wert vorhanden, alter Wert (09:00–10:00) fehlt.");
         f.Hart.Enthaelt(eintrag.S("action"), "10:00", "alter Wert 10:00 im Protokoll");
     });
@@ -368,7 +368,7 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
             {
                 foreach (var iv in r.L("intervalle"))
                 {
-                    var a = await nora.Buchen(new { day = d, from = iv.S("von"), to = iv.S("bis"), pause = iv.I("pause"), projectId = 3, note = "TVZES-AR-07" });
+                    var a = await nora.Buchen(new { day = d, from = iv.S("von"), to = iv.S("bis"), pause = iv.I("pause"), projectId = P3, note = "TVZES-AR-07" });
                     f.Hart.Gleich(a.Status, 204, $"{iv.S("von")}–{iv.S("bis")}: {a.Text}");
                 }
                 var st = await nora.State(null, m);
@@ -379,8 +379,8 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
                 f.Weich.Gleich(ids.Count, 20, "Anzahl Buchungen");
                 f.Weich.Gleich(tagWert, summe, "Tageswert");
                 f.Weich.Gleich(st["summary"].I("actual") - vorher["summary"].I("actual"), summe, "Monats-Ist");
-                f.Weich.Gleich(Beitrag(rep, 3, p) - Beitrag(repVorher, 3, p), summe, "Projektbericht");
-                f.Ist($"Tag {d}: {ids.Count} Buchungen, Tageswert {tagWert} min, Monats-Ist +{st["summary"].I("actual") - vorher["summary"].I("actual")}, Projektbericht +{Beitrag(rep, 3, p) - Beitrag(repVorher, 3, p)}");
+                f.Weich.Gleich(Beitrag(rep, P3, p) - Beitrag(repVorher, P3, p), summe, "Projektbericht");
+                f.Ist($"Tag {d}: {ids.Count} Buchungen, Tageswert {tagWert} min, Monats-Ist +{st["summary"].I("actual") - vorher["summary"].I("actual")}, Projektbericht +{Beitrag(rep, P3, p) - Beitrag(repVorher, P3, p)}");
             }
             finally
             {
@@ -451,13 +451,15 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
                 f.Weich.Gleich(nachher["summary"].I("delta") - vorher["summary"].I("delta"), ae.I("differenz"), "Monatsdifferenz");
                 f.Weich.Gleich(liste.I("unpaid") - listeVorher.I("unpaid"), ae.I("unbezahlt"), "Unbezahlt in Stundenliste");
                 f.Weich.Gleich(liste?["sum"], nachher["summary"], "Stundenliste = Monatsauswertung");
-                if (nachher.S("today") == "2026-12-19")
-                {
-                    var abs = r["erwartet_monat_bei_stichtag_2026-12-19"]!;
-                    f.Weich.Gleich(nachher["summary"].I("target"), abs.I("soll"), "Soll bei Stichtag 19.12.");
-                    f.Weich.Gleich(nachher["summary"].I("credit"), abs.I("gutschrift"), "Gutschrift bei Stichtag 19.12.");
-                    f.Weich.Gleich(nachher["summary"].I("delta"), abs.I("differenz"), "Differenz bei Stichtag 19.12.");
-                }
+                // Monatssummen bis zum heutigen Server-Datum: das Orakel rechnet sie aus Plan, Abwesenheiten und Buchungen nach
+                // (gilt für jedes Datum; der Handwert in referenzwerte.json dokumentiert die Rechnung für den Stichtag 19.12.)
+                var buchungen = new List<JsonNode>();
+                foreach (var m in new[] { "2026-10", "2026-11" }) buchungen.AddRange((await Hr.State(p, m)).L("entries"));
+                buchungen.AddRange(nachher.L("entries"));
+                var soll = Orakel.Monat(nachher, buchungen, "2026-12", nachher.S("today"));
+                f.Weich.Gleich(nachher["summary"].I("target"), soll.Soll, $"Soll Dezember bis {TtMmJjjj(nachher.S("today"))}");
+                f.Weich.Gleich(nachher["summary"].I("credit"), soll.Gutschrift, $"Gutschrift Dezember bis {TtMmJjjj(nachher.S("today"))}");
+                f.Weich.Gleich(nachher["summary"].I("delta"), soll.Differenz, $"Differenz Dezember bis {TtMmJjjj(nachher.S("today"))}");
             }
             finally
             {
@@ -483,7 +485,7 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
     {
         await using var olivia = await Sitzung.An("TP-02");
         var res = new List<string>();
-        var d = "2027-01-11";
+        var d = ZukuenftigerMontag((await olivia.State()).S("today")); // Mo–Fr derselben Woche, immer in der Zukunft
         foreach (var t in new[] { "Ferien", "Krankheit", "Unfall", "Militär-/Zivildienst/Zivilschutz", "Übrige bezahlte Abwesenheit" })
         {
             var r = await olivia.Post("api/absences", new { von = d, bis = d, kind = t, note = "TVZES-AB-01" });
@@ -557,7 +559,7 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
     {
         await using var nora = await Sitzung.An("TP-01");
         var d = await Testtage.FreierTag(nora);
-        await nora.Buchen(new { day = d, from = "08:00", to = "12:00", projectId = 1, note = "TVZES-AB-05" });
+        await nora.Buchen(new { day = d, from = "08:00", to = "12:00", projectId = P1, note = "TVZES-AB-05" });
         await nora.Post("api/absences", new { von = d, bis = d, kind = "Ferien", note = "TVZES-AB-05" });
         var st = await nora.State(null, Monat(d));
         var a = st.L("absences").First(x => x.S("note") == "TVZES-AB-05" && x.S("status") == "Beantragt");
@@ -600,7 +602,7 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
             f.Weich.Wahr((await Hr.Get("api/hr/hours?month=2026-11")).Json.Liste().First(x => x.I("id") == p).B("closed"), "Stundenliste Status");
             await Schritt("MA ändert Buchung im abgeschl. Monat", sara.Put($"api/entries/{e.I("id")}", e0.Mit(new { to = HhMm(e.I("toMin") - 10) })), 400);
             await Schritt("MA löscht Buchung im abgeschl. Monat", sara.Del($"api/entries/{e.I("id")}"), 400);
-            await Schritt("MA erfasst Buchung im abgeschl. Monat", sara.Buchen(new { day = "2026-11-28", from = "08:00", to = "09:00", projectId = 1, note = "TVZES-AR-09" }), 400);
+            await Schritt("MA erfasst Buchung im abgeschl. Monat", sara.Buchen(new { day = "2026-11-28", from = "08:00", to = "09:00", projectId = P1, note = "TVZES-AR-09" }), 400);
             await Schritt("MA beantragt Abwesenheit im abgeschl. Monat", sara.Post("api/absences", new { von = "2026-11-30", bis = "2026-11-30", kind = "Ferien", note = "TVZES-AR-09" }), 400);
             await Schritt("Admin ändert Plan mit Wirkung auf abgeschl. Monat", Admin.Post($"api/people/{p}/plan", new { since = "2026-11-20", minutes = new[] { 240, 240, 240, 240, 240, 0, 0 } }), 400);
             await Schritt("HR schliesst eigenen Monat", Hr.Post($"api/people/{k.Id("TP-09")}/close", new { month = "2026-10", closed = true }), 403);
@@ -639,7 +641,7 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
         var st = await s.State(null, "2026-12");
         var arbeit = r["arbeit"]!;
         if (!st.L("entries").Any(e => e.S("day") == arbeit.S("tag")))
-            f.Hart.Gleich((await s.Buchen(new { day = arbeit.S("tag"), from = arbeit.S("von"), to = arbeit.S("bis"), pause = 0, projectId = 1, note = "Lohn-Abnahmebeispiel" })).Status, 204, "Vorbedingung Arbeit 1.12.");
+            f.Hart.Gleich((await s.Buchen(new { day = arbeit.S("tag"), from = arbeit.S("von"), to = arbeit.S("bis"), pause = 0, projectId = P1, note = "Lohn-Abnahmebeispiel" })).Status, 204, "Vorbedingung Arbeit 1.12.");
         if (!st.L("absences").Any(a => a.S("von") == r.S("ferien") && a.S("status") == "Bewilligt"))
         {
             await s.Post("api/absences", new { von = r.S("ferien"), bis = r.S("ferien"), kind = "Ferien", note = "Lohn-Abnahmebeispiel" });
@@ -676,7 +678,7 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
             f.Weich.Gleich(b.D("brutto"), r.D("brutto"), "Brutto");
             f.Weich.Gleich(b.D("abzuege"), r.D("abzuege"), "Abzüge");
             f.Weich.Gleich(b.D("netto"), r.D("netto"), "Netto");
-            f.Weich.Gleich(slip.S("erstelltVon"), "Elena Rossi", "bearbeitet von");
+            f.Weich.Gleich(slip.S("erstelltVon"), k.Leute.Name("TP-09"), "bearbeitet von");
             f.Ist($"Arbeit {st["summary"].I("actual")} + Gutschrift {st["summary"].I("credit")} = {b.I("minuten")} min; Grundlohn {b.D("basis")}, Brutto {b.D("brutto")}, Abzüge {b.D("abzuege")}, Netto {b.D("netto")}; bearbeitet von {slip.S("erstelltVon")}, Stand {slip.S("stand")}");
         });
     }
@@ -722,15 +724,15 @@ public class Tb1Abrechnung(Tb1Kontext k) : IClassFixture<Tb1Kontext>
     public Task TF_AB_07_01() => Faelle.Ausfuehren(new Meta
     {
         Anforderung = "FA-AB-07", Prio = 1, Methode = "Funktionstest Rolle Personalbüro (API und Oberflächenlogik)", Testperson = "TP-10 für TP-19 (luca.meier)",
-        Soll = "HR erfasst für TP-19 Krankheit 11.01.2027; der Eintrag erscheint bei TP-19 (nicht beim HR-Konto); HR kann ihn ändern und löschen.",
+        Soll = "HR erfasst für TP-19 Krankheit an einem Werktag im Folgemonat; der Eintrag erscheint bei TP-19 (nicht beim HR-Konto); HR kann ihn ändern und löschen.",
     }, async f =>
     {
         var lucaId = (await Hr.State()).L("people").First(p => p.S("login") == Login("TP-19")).I("id");
-        const string tag = "2027-01-11";
+        var tag = ZukuenftigerMontag((await Hr.State()).S("today"));
         // Tempus kennt keinen Personenparameter für Anträge: Versuch über ?person= und über ein Feld im Körper
         var r = await Hr.Post($"api/absences?person={lucaId}", new { von = tag, bis = tag, kind = "Krankheit", note = "TVZES-AB-07", person = lucaId, owner = lucaId });
-        var beiLuca = (await Hr.State(lucaId, "2027-01")).L("absences").Where(a => a.S("note") == "TVZES-AB-07").ToList();
-        var beiHr = (await Hr.State(null, "2027-01")).L("absences").Where(a => a.S("note") == "TVZES-AB-07").ToList();
+        var beiLuca = (await Hr.State(lucaId, Monat(tag))).L("absences").Where(a => a.S("note") == "TVZES-AB-07").ToList();
+        var beiHr = (await Hr.State(null, Monat(tag))).L("absences").Where(a => a.S("note") == "TVZES-AB-07").ToList();
         foreach (var a in beiHr.Where(x => x.S("status") == "Beantragt")) await Hr.Put($"api/absences/{a.I("id")}", new { status = "Zurückgezogen" });
         f.Ist($"POST absences (person={lucaId}): HTTP {r.Status}; bei TP-19 gespeichert: {beiLuca.Count}; stattdessen beim HR-Konto selbst: {beiHr.Count} (zurückgezogen). Die Oberfläche zeigt «Abwesenheit beantragen» nur für das eigene Konto; Anträge werden immer für die angemeldete Person angelegt.");
         f.Hart.Gleich(beiLuca.Count, 1, "Abwesenheit bei der anderen Person erfasst");
