@@ -1,5 +1,5 @@
 // TB-4 Last und Datenintegrität (PH NFA-LE-01..03, NFA-ZU-01/02; TK Kap. 4.3)
-// Ersatz für JMeter (auf dem Testrechner ist kein Java vorhanden): gleiches Lastprofil als C#-Programm mit parallelen Tasks.
+// Ersatz für JMeter (alle Tests in C#, ohne Java-Installation): gleiches Lastprofil als C#-Programm mit parallelen Tasks.
 //
 //   last gleichzeitig          50 Benutzer buchen gleichzeitig je 10 Einträge (= 500) + Wettlauf-Test
 //   last auswertung            Auswertungen (HR-Stundenliste, Projektauswertung) unter paralleler Abfrage

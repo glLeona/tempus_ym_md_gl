@@ -126,6 +126,13 @@ public static class Protokoll
         List<string> NenntFehler(string id) => fehlerListe.Where(f => f.S("anforderung").Contains(id)).Select(f => f.S("id")).ToList();
         string Urteil(Anf e)
         {
+            // nur manuell geprüft: ein Fehlerbericht zu einem manuellen Testfall nennt die Anforderung
+            if (e.Tf.Count == 0 && NenntFehler(e.Id) is { Count: > 0 } manuell)
+            {
+                foreach (var t in fehlerListe.Where(f => manuell.Contains(f.S("id"))).SelectMany(f => f.L("testfaelle"))) e.Tf.Add($"{t.GetValue<string>()} (manuell)");
+                foreach (var x in manuell) e.Fehler.Add(x);
+                return "nicht erfüllt";
+            }
             if (e.Neben.Contains("nicht bestanden") && NenntFehler(e.Id).Count > 0) { foreach (var x in NenntFehler(e.Id)) e.Fehler.Add(x); return "nicht erfüllt"; }
             // nur mitgeprüft und kein Fehlerbericht nennt sie: das Rot betrifft eine andere Anforderung des Testfalls
             var s = e.Haupt.Count > 0 ? e.Haupt : e.Neben.Select(x => x == "nicht bestanden" ? "bestanden" : x).ToList();
@@ -194,12 +201,13 @@ public static class Protokoll
             foreach (var f in fehlerListe)
             {
                 var betroffen = zeilen.Where(z => z.Fehler.Split(", ").Contains(f.S("id"))).ToList();
-                var umg = string.Join("; ", betroffen.Select(z => Umg(z.Umgebung)).Distinct());
-                var belege = betroffen.SelectMany(z => z.Beleg).Distinct().Take(6).ToList();
+                // manuell durchgeführte Testfälle stehen nicht im Protokoll: Umgebung und Beleg dann aus fehler.json
+                var umg = betroffen.Count > 0 ? string.Join("; ", betroffen.Select(z => Umg(z.Umgebung)).Distinct()) : f.S("umgebung");
+                var belege = betroffen.Count > 0 ? betroffen.SelectMany(z => z.Beleg).Distinct().Take(6).ToList() : f.L("beleg").Select(b => b.GetValue<string>()).ToList();
                 var tfs = string.Join(", ", f.L("testfaelle").Select(t => t.GetValue<string>()));
                 fb.AddRange([$"## {f.S("id")} – {f.S("titel")}", "", "| Feld | Inhalt |", "|---|---|",
                     $"| Schweregrad / Priorität | **{f.S("schweregrad")}** / {f.S("prioritaet")} |", $"| Anforderung / Risiko | {Esc(f.S("anforderung"))} / {f.S("risiko")} |",
-                    $"| Testfälle | {tfs} ({betroffen.Count(z => z.Status == "nicht bestanden")} Durchführungen nicht bestanden) |",
+                    $"| Testfälle | {tfs} ({(betroffen.Count > 0 ? $"{betroffen.Count(z => z.Status == "nicht bestanden")} Durchführungen nicht bestanden" : "manuell, berichte/Manuelle_Testfaelle.md")}) |",
                     $"| Softwareversion | {Esc(umgebung.S("version"))} |", $"| Umgebung | {Esc(umg)} |",
                     $"| Reproduktion | {Esc(f.S("schritte"))} |", $"| Testdaten | {Esc(f.S("testdaten"))} |",
                     $"| Erwartet | {Esc(f.S("erwartet"))} |", $"| Tatsächlich | {Esc(f.S("tatsaechlich"))} |",

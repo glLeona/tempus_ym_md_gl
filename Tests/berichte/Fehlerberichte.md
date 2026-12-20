@@ -1,6 +1,6 @@
 # Fehlerberichte TV-ZES – Tempus
 
-Softwareversion: 1.1.0 (Unterrichtsausgabe vom 26.11.2026, Quellstand 009b57c gemäss Pflichtenheft Tempus; in der Anwendung nicht ablesbar, NFA-WA-01) · Testumgebung https://g06.ina3c.gbssg.ch · Testlauf 20.12.2026, 21:47:12 · Tester GL
+Softwareversion: 1.1.0 (Unterrichtsausgabe vom 26.11.2026, Quellstand 009b57c gemäss Pflichtenheft Tempus; in der Anwendung nicht ablesbar, NFA-WA-01) · Testumgebung https://g06.ina3c.gbssg.ch · Testlauf 20.12.2026, 22:40:08 · Tester GL
 
 Schweregrade gemäss PH Tab. 20 (kritisch / hoch / mittel / gering), Behebungspriorität «sofort» / «vor Einführung» / «später» (vom Auftraggeber mit dem Entwicklungsteam zu bestätigen).
 
@@ -14,7 +14,7 @@ Schweregrade gemäss PH Tab. 20 (kritisch / hoch / mittel / gering), Behebungspr
 | FB-20 | Personalbüro kann keine Abwesenheiten (z. B. Krankheit) für andere Personen erfassen | hoch | vor Einführung | FA-AB-07 (Prio 1, Z2) | offen |
 | FB-06 | Keine Projektzuweisung: jede Person sieht und bebucht alle Projekte | hoch | vor Einführung | FA-ZE-03 (Prio 1) | offen |
 | FB-07 | Kein Austrittsdatum und keine Kontodeaktivierung | hoch | vor Einführung | FA-BR-07, FA-BR-08 (Prio 1, Z3), FA-AR-05 (Prio 2) | offen |
-| FB-08 | Last: Anmeldungen schlagen mit HTTP 503 fehl, Speichern bei Spitzenlast p95 über 2 s | hoch | vor Einführung | NFA-ZU-02 (Prio 1); Antwortzeit unter Spitzenlast über der 2-s-Grenze (das Abnahmekriterium von LE-01, die 60-min-Dauerlast, ist erfüllt) | offen |
+| FB-08 | Last: Anmeldungen schlagen mit HTTP 503 fehl, Antwortzeit über 2 s (Speichern bei Spitzenlast, Anmeldung bei Dauerlast) | hoch | vor Einführung | NFA-ZU-02, NFA-LE-01 (Prio 1) | offen |
 | FB-09 | Gleichzeitige Bearbeitung: spätere Sitzung überschreibt Änderung ohne Hinweis (Lost Update) | mittel | vor Einführung | FA-VA-09 (Prio 2) | offen |
 | FB-10 | Verbindungsabbruch zeigt «Failed to fetch» statt verständlicher Meldung | mittel | vor Einführung | NFA-ZU-03, FA-VA-06 (Prio 1) | offen |
 | FB-11 | Fehlermeldungen nennen das Feld nicht; Pause als Text liefert leere Fehlermeldung | mittel | vor Einführung | FA-VA-01, FA-VA-04, FA-VA-06 (Prio 1) | offen |
@@ -26,6 +26,7 @@ Schweregrade gemäss PH Tab. 20 (kritisch / hoch / mittel / gering), Behebungspr
 | FB-17 | Fehlende Funktionen Prio 2: Ferienguthaben, Wochenübersicht, Export Projektauswertung | mittel | später | FA-AB-06, FA-ZE-07, FA-PA-04 (Prio 2) | offen |
 | FB-18 | Softwareversion in der Anwendung nicht ablesbar | gering | später | NFA-WA-01 (Prio 2) | offen |
 | FB-19 | Projektleitung sieht nicht, wer aus dem Projekt abwesend ist (Matrix F7 «nur abwesend») | mittel | vor Einführung | FA-BR-02 F7 (Prio 1, Z3) | offen |
+| FB-21 | Sitzungsende: Eingaben gehen beim Speichern ohne Hinweis verloren | mittel | vor Einführung | NFA-ZU-04 (Prio 2) | offen |
 
 ## FB-01 – Feiertage werden nicht berücksichtigt: 25.12. hat Soll 8 h und wird als Ferientag angerechnet
 
@@ -171,22 +172,22 @@ Schweregrade gemäss PH Tab. 20 (kritisch / hoch / mittel / gering), Behebungspr
 | Beleg | `ergebnisse/artefakte/TF-BR-07-02-buero-edge/ende.png`<br>`ergebnisse/artefakte/TF-BR-08-01-buero-edge/ende.png` |
 | Status | offen |
 
-## FB-08 – Last: Anmeldungen schlagen mit HTTP 503 fehl, Speichern bei Spitzenlast p95 über 2 s
+## FB-08 – Last: Anmeldungen schlagen mit HTTP 503 fehl, Antwortzeit über 2 s (Speichern bei Spitzenlast, Anmeldung bei Dauerlast)
 
 | Feld | Inhalt |
 |---|---|
 | Schweregrad / Priorität | **hoch** / vor Einführung |
-| Anforderung / Risiko | NFA-ZU-02 (Prio 1); Antwortzeit unter Spitzenlast über der 2-s-Grenze (das Abnahmekriterium von LE-01, die 60-min-Dauerlast, ist erfüllt) / RK-3 |
-| Testfälle | TF-ZU-02-01 (1 Durchführungen nicht bestanden) |
+| Anforderung / Risiko | NFA-ZU-02, NFA-LE-01 (Prio 1) / RK-3 |
+| Testfälle | TF-ZU-02-01, TF-LE-01-01 (2 Durchführungen nicht bestanden) |
 | Softwareversion | 1.1.0 (Unterrichtsausgabe vom 26.11.2026, Quellstand 009b57c gemäss Pflichtenheft Tempus; in der Anwendung nicht ablesbar, NFA-WA-01) |
 | Umgebung | Lastprogramm C# (Ersatz JMeter) |
-| Reproduktion | dotnet run --project TvZes.Werkzeuge -- last gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig). |
-| Testdaten | 50 Konten aus testdaten/lastkonten.json, Tag 13.12.2026, Notiz TVZES-LAST |
-| Erwartet | Alle 50 angemeldet; 500 Einträge; p95 ≤ 2 s. |
-| Tatsächlich | Lauf 20.12.2026 (C#-Lastprogramm): 3 Anmeldungen HTTP 503 «Datenbank momentan nicht verfügbar»; Anmeldung aller 26 s; 470/470 gesendete Einträge korrekt gespeichert (keine Verluste/Duplikate), Speichern Median 1,8 s, p95 3,1 s. Lauf 19.12.2026: 2 × HTTP 503, p95 11,2 s. Der Fehler tritt in beiden Läufen auf. |
+| Reproduktion | dotnet run --project TvZes.Werkzeuge -- last gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig); dotnet run --project TvZes.Werkzeuge -- last dauer (50 Benutzer, 60 min, Denkzeit 5–15 s). |
+| Testdaten | 50 Konten aus testdaten/lastkonten.json, Tage 13.12.2026 (gleichzeitig) und 06.12.2026 (Dauerlast), Notiz TVZES-LAST |
+| Erwartet | Alle 50 angemeldet; 500 Einträge; p95 je Aktion (Anmelden, Übersicht laden, Eintrag speichern) ≤ 2 s. |
+| Tatsächlich | Lauf 20.12.2026 (C#-Lastprogramm): 3 Anmeldungen HTTP 503 «Datenbank momentan nicht verfügbar»; Anmeldung aller 26 s; 470/470 gesendete Einträge korrekt gespeichert (keine Verluste/Duplikate), Speichern Median 1,8 s, p95 3,1 s. Lauf 19.12.2026: 2 × HTTP 503, p95 11,2 s. Der Fehler tritt in beiden Läufen auf. Dauerlast 60 min (20.12.2026, 18:27–19:28): Anmeldung p95 4,68 s, Übersicht 1,63 s, Speichern 0,98 s; Fehlerquote 0,12 %. |
 | Auswirkung | Am Monatsende abgewiesene Anmeldungen und lange Wartezeiten. |
 | Workaround | Erneut versuchen (Meldung fordert dazu auf). |
-| Beleg | `ergebnisse/last-gleichzeitig.json` |
+| Beleg | `ergebnisse/last-gleichzeitig.json`<br>`ergebnisse/last-dauer.json` |
 | Status | offen |
 
 ## FB-09 – Gleichzeitige Bearbeitung: spätere Sitzung überschreibt Änderung ohne Hinweis (Lost Update)
@@ -385,4 +386,22 @@ Schweregrade gemäss PH Tab. 20 (kritisch / hoch / mittel / gering), Behebungspr
 | Auswirkung | Einsatzplanung ohne Abwesenheitsinformation; kein Datenschutzproblem (restriktiver als gefordert). |
 | Workaround | Abwesenheiten bei HR erfragen. |
 | Beleg | Ist-Ergebnis im Testprotokoll |
+| Status | offen |
+
+## FB-21 – Sitzungsende: Eingaben gehen beim Speichern ohne Hinweis verloren
+
+| Feld | Inhalt |
+|---|---|
+| Schweregrad / Priorität | **mittel** / vor Einführung |
+| Anforderung / Risiko | NFA-ZU-04 (Prio 2) / RK-5 |
+| Testfälle | TF-ZU-04-01 (manuell, berichte/Manuelle_Testfaelle.md) |
+| Softwareversion | 1.1.0 (Unterrichtsausgabe vom 26.11.2026, Quellstand 009b57c gemäss Pflichtenheft Tempus; in der Anwendung nicht ablesbar, NFA-WA-01) |
+| Umgebung | Büro · Microsoft Edge (manuell) |
+| Reproduktion | Manueller Testfall (berichte/Manuelle_Testfaelle.md): 1. Anmelden, «Zeit erfassen» ausfüllen, nicht speichern. 2. Im zweiten Tab abmelden. 3. Im ersten Tab «Speichern». |
+| Testdaten | Geräte-Konto buero-edge, Tag 19.12.2026, 08:00–12:00, Pause 15, Notiz TVZES-M-ZU04 |
+| Erwartet | Hinweis, dass die Sitzung abgelaufen ist; Eingaben gehen nicht stillschweigend verloren; bestehende Einträge unverändert. |
+| Tatsächlich | Durchgeführt am 20.12.2026, 22:25 (GL), Microsoft Edge: Tempus wechselt ohne Hinweis zur Anmeldeseite, die Eingaben sind verloren, nichts gespeichert. Bestehende Einträge unverändert. |
+| Auswirkung | Wer nach langer Pause speichert, verliert die Eingabe unbemerkt und muss sie neu erfassen. |
+| Workaround | Nach dem Speichern prüfen, ob der Eintrag in der Liste steht. |
+| Beleg | `ergebnisse/artefakte/manuell/TF-ZU-04-01-nach-speichern.png` |
 | Status | offen |

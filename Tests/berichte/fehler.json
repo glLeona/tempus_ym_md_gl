@@ -157,18 +157,19 @@
   },
   {
     "id": "FB-08",
-    "titel": "Last: Anmeldungen schlagen mit HTTP 503 fehl, Speichern bei Spitzenlast p95 über 2 s",
+    "titel": "Last: Anmeldungen schlagen mit HTTP 503 fehl, Antwortzeit über 2 s (Speichern bei Spitzenlast, Anmeldung bei Dauerlast)",
     "schweregrad": "hoch",
     "prioritaet": "vor Einführung",
-    "anforderung": "NFA-ZU-02 (Prio 1); Antwortzeit unter Spitzenlast über der 2-s-Grenze (das Abnahmekriterium von LE-01, die 60-min-Dauerlast, ist erfüllt)",
+    "anforderung": "NFA-ZU-02, NFA-LE-01 (Prio 1)",
     "risiko": "RK-3",
     "testfaelle": [
-      "TF-ZU-02-01"
+      "TF-ZU-02-01",
+      "TF-LE-01-01"
     ],
-    "schritte": "dotnet run --project TvZes.Werkzeuge -- last gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig).",
-    "testdaten": "50 Konten aus testdaten/lastkonten.json, Tag 13.12.2026, Notiz TVZES-LAST",
-    "erwartet": "Alle 50 angemeldet; 500 Einträge; p95 ≤ 2 s.",
-    "tatsaechlich": "Lauf 20.12.2026 (C#-Lastprogramm): 3 Anmeldungen HTTP 503 «Datenbank momentan nicht verfügbar»; Anmeldung aller 26 s; 470/470 gesendete Einträge korrekt gespeichert (keine Verluste/Duplikate), Speichern Median 1,8 s, p95 3,1 s. Lauf 19.12.2026: 2 × HTTP 503, p95 11,2 s. Der Fehler tritt in beiden Läufen auf.",
+    "schritte": "dotnet run --project TvZes.Werkzeuge -- last gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig); dotnet run --project TvZes.Werkzeuge -- last dauer (50 Benutzer, 60 min, Denkzeit 5–15 s).",
+    "testdaten": "50 Konten aus testdaten/lastkonten.json, Tage 13.12.2026 (gleichzeitig) und 06.12.2026 (Dauerlast), Notiz TVZES-LAST",
+    "erwartet": "Alle 50 angemeldet; 500 Einträge; p95 je Aktion (Anmelden, Übersicht laden, Eintrag speichern) ≤ 2 s.",
+    "tatsaechlich": "Lauf 20.12.2026 (C#-Lastprogramm): 3 Anmeldungen HTTP 503 «Datenbank momentan nicht verfügbar»; Anmeldung aller 26 s; 470/470 gesendete Einträge korrekt gespeichert (keine Verluste/Duplikate), Speichern Median 1,8 s, p95 3,1 s. Lauf 19.12.2026: 2 × HTTP 503, p95 11,2 s. Der Fehler tritt in beiden Läufen auf. Dauerlast 60 min (20.12.2026, 18:27–19:28): Anmeldung p95 4,68 s, Übersicht 1,63 s, Speichern 0,98 s; Fehlerquote 0,12 %.",
     "folge": "Am Monatsende abgewiesene Anmeldungen und lange Wartezeiten.",
     "workaround": "Erneut versuchen (Meldung fordert dazu auf).",
     "status": "offen"
@@ -374,6 +375,28 @@
     "tatsaechlich": "state?person → 403; Projektbericht enthält keine Abwesenheitsangaben.",
     "folge": "Einsatzplanung ohne Abwesenheitsinformation; kein Datenschutzproblem (restriktiver als gefordert).",
     "workaround": "Abwesenheiten bei HR erfragen.",
+    "status": "offen"
+  },
+  {
+    "id": "FB-21",
+    "titel": "Sitzungsende: Eingaben gehen beim Speichern ohne Hinweis verloren",
+    "schweregrad": "mittel",
+    "prioritaet": "vor Einführung",
+    "anforderung": "NFA-ZU-04 (Prio 2)",
+    "risiko": "RK-5",
+    "testfaelle": [
+      "TF-ZU-04-01"
+    ],
+    "schritte": "Manueller Testfall (berichte/Manuelle_Testfaelle.md): 1. Anmelden, «Zeit erfassen» ausfüllen, nicht speichern. 2. Im zweiten Tab abmelden. 3. Im ersten Tab «Speichern».",
+    "testdaten": "Geräte-Konto buero-edge, Tag 19.12.2026, 08:00–12:00, Pause 15, Notiz TVZES-M-ZU04",
+    "erwartet": "Hinweis, dass die Sitzung abgelaufen ist; Eingaben gehen nicht stillschweigend verloren; bestehende Einträge unverändert.",
+    "tatsaechlich": "Durchgeführt am 20.12.2026, 22:25 (GL), Microsoft Edge: Tempus wechselt ohne Hinweis zur Anmeldeseite, die Eingaben sind verloren, nichts gespeichert. Bestehende Einträge unverändert.",
+    "folge": "Wer nach langer Pause speichert, verliert die Eingabe unbemerkt und muss sie neu erfassen.",
+    "workaround": "Nach dem Speichern prüfen, ob der Eintrag in der Liste steht.",
+    "umgebung": "Büro · Microsoft Edge (manuell)",
+    "beleg": [
+      "ergebnisse/artefakte/manuell/TF-ZU-04-01-nach-speichern.png"
+    ],
     "status": "offen"
   }
 ]
