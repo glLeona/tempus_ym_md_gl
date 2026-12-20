@@ -17,6 +17,8 @@ namespace TvZes.Werkzeuge;
 public static class Lasttest
 {
     const string Notiz = "TVZES-LAST";
+    // Lastprofil «gleichzeitig» (Testkonzept 4.3): je Benutzer 10 Einträge à 45 min ab 07:00 im Abstand von 50 min
+    const int EintraegeJeBenutzer = 10, ErsterBeginn = 7 * 60, Abstand = 50, Laenge = 45, WettlaufAnfragen = 10;
     // Testtage aus testdaten/lastkonten.json: Wochenenden ohne Bestandsbuchungen
     static readonly JsonNode Lastdaten = Konfiguration.Testdatei("lastkonten.json");
     static readonly string TagGleichzeitig = Lastdaten["tage"].S("gleichzeitig"), TagWettlauf = Lastdaten["tage"].S("wettlauf"), TagDauer = Lastdaten["tage"].S("dauer");
@@ -61,20 +63,20 @@ public static class Lasttest
         var zeiten = new ConcurrentBag<double>();
         var fehler = new ConcurrentBag<string>();
         var uhr = Stopwatch.StartNew();
-        // alle 50 Benutzer gleichzeitig, jeder sendet seine 10 Einträge ebenfalls gleichzeitig
-        await Task.WhenAll(sitzungen.Select((s, ui) => Task.WhenAll(Enumerable.Range(0, 10).Select(async i =>
+        // alle Benutzer gleichzeitig, jeder sendet seine Einträge ebenfalls gleichzeitig
+        await Task.WhenAll(sitzungen.Select((s, ui) => Task.WhenAll(Enumerable.Range(0, EintraegeJeBenutzer).Select(async i =>
         {
-            var von = 7 * 60 + i * 50;
+            var von = ErsterBeginn + i * Abstand;
             try
             {
-                var r = await s.Buchen(new { day = TagGleichzeitig, from = HhMm(von), to = HhMm(von + 45), projectId = Projekte.P1, note = $"{Notiz} {ui}-{i}" });
+                var r = await s.Buchen(new { day = TagGleichzeitig, from = HhMm(von), to = HhMm(von + Laenge), projectId = Projekte.P1, note = $"{Notiz} {ui}-{i}" });
                 zeiten.Add(r.Ms);
                 if (!Ok(r)) fehler.Add($"{s.Login} #{i}: HTTP {r.Status} {r.Text[..Math.Min(120, r.Text.Length)]}");
             }
             catch (Exception e) { zeiten.Add(0); fehler.Add($"{s.Login} #{i}: {e.Message}"); }
         }))));
         var dauer = uhr.Elapsed.TotalMilliseconds;
-        // Integrität: jede Person hat genau ihre 10 Einträge, Werte unverändert
+        // Integrität: jede Person hat genau ihre Einträge, Werte unverändert
         int gespeichert = 0, falsch = 0, fremd = 0;
         for (var ui = 0; ui < sitzungen.Count; ui++)
         {
@@ -84,12 +86,12 @@ public static class Lasttest
             {
                 var teile = x.S("note")[(Notiz.Length + 1)..].Split('-').Select(int.Parse).ToArray();
                 if (teile[0] != ui) fremd++;
-                else if (x.I("fromMin") != 420 + teile[1] * 50 || x.I("toMin") != 465 + teile[1] * 50) falsch++;
+                else if (x.I("fromMin") != ErsterBeginn + teile[1] * Abstand || x.I("toMin") != ErsterBeginn + teile[1] * Abstand + Laenge) falsch++;
             }
         }
-        // Wettlauf: 10 gleichzeitige, sich überschneidende Buchungen derselben Person
+        // Wettlauf: mehrere gleichzeitige, sich überschneidende Buchungen derselben Person
         var w = sitzungen[0];
-        var wr = await Task.WhenAll(Enumerable.Range(0, 10).Select(i => w.Buchen(new { day = TagWettlauf, from = "09:00", to = "10:00", projectId = Projekte.P1, note = $"{Notiz} Wettlauf {i}" })));
+        var wr = await Task.WhenAll(Enumerable.Range(0, WettlaufAnfragen).Select(i => w.Buchen(new { day = TagWettlauf, from = "09:00", to = "10:00", projectId = Projekte.P1, note = $"{Notiz} Wettlauf {i}" })));
         var wGespeichert = (await w.State(null, Monat(TagWettlauf))).L("entries").Count(x => x.S("day") == TagWettlauf && x.S("note").StartsWith(Notiz));
         var geloescht = await Aufraeumen(sitzungen, TagGleichzeitig, TagWettlauf);
         await Task.WhenAll(sitzungen.Select(s => s.Abmelden()));
@@ -97,17 +99,18 @@ public static class Lasttest
         var erg = Json.O(new
         {
             phase = "gleichzeitig", zeitpunkt = DateTimeOffset.UtcNow.ToString("o"), benutzer = sitzungen.Count, anmeldefehler, anmeldungAlleMs = R(anmeldeMs),
-            gesendet = sitzungen.Count * 10, fehler = fehler.Count, fehlerBeispiele = fehler.Take(5).ToList(), gespeichert, falscheWerte = falsch, fremdeZuordnung = fremd,
+            gesendet = sitzungen.Count * EintraegeJeBenutzer, fehler = fehler.Count, fehlerBeispiele = fehler.Take(5).ToList(), gespeichert, falscheWerte = falsch, fremdeZuordnung = fremd,
             gesamtdauerMs = R(dauer), aufgeraeumt = geloescht,
-            wettlauf = new { anfragen = 10, statusCodes = wr.Select(r => r.Status).ToList(), gespeichert = wGespeichert },
+            wettlauf = new { anfragen = WettlaufAnfragen, statusCodes = wr.Select(r => r.Status).ToList(), gespeichert = wGespeichert },
         });
         erg["antwortzeitenMs"] = stat;
         erg["bewertung"] = Json.O(new Dictionary<string, bool>
         {
-            ["Alle 50 Benutzer gleichzeitig angemeldet (keine Fehler)"] = anmeldefehler.Count == 0,
-            ["500 Einträge vollständig und korrekt"] = gespeichert == 500 && falsch == 0 && fremd == 0 && fehler.IsEmpty,
-            ["p95 Speichern ≤ 2 s"] = stat.IOpt("p95") <= P95Ms,
-            ["Wettlauf: höchstens 1 von 10 überschneidenden Buchungen gespeichert"] = wGespeichert <= 1,
+            // Soll bezieht sich auf alle Lastkonten, nicht nur auf die angemeldeten
+            [$"Alle {Logins.Count} Benutzer gleichzeitig angemeldet (keine Fehler)"] = anmeldefehler.Count == 0,
+            [$"{Logins.Count * EintraegeJeBenutzer} Einträge vollständig und korrekt"] = gespeichert == Logins.Count * EintraegeJeBenutzer && falsch == 0 && fremd == 0 && fehler.IsEmpty,
+            [$"p95 Speichern ≤ {P95Ms / 1000.0:0.#} s"] = stat.IOpt("p95") <= P95Ms,
+            [$"Wettlauf: höchstens 1 von {WettlaufAnfragen} überschneidenden Buchungen gespeichert"] = wGespeichert <= 1,
         });
         return erg;
     }

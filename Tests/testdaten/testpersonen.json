@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Zuordnung der Testpersonen aus Testkonzept Kap. 5.2 zu den Konten der Testumgebung g06 (Liste ina3c-g06.md). Alle Personen sind fiktiv (RB-05). Abweichungen zum Testkonzept sind unter 'abweichung' festgehalten.",
+  "_hinweis": "Zuordnung der Testpersonen aus Testkonzept Kap. 5.2 zu den Konten der Testumgebung g06. Alle Personen sind fiktiv (RB-05). Abweichungen zum Testkonzept sind unter 'abweichung' festgehalten.",
   "testpersonen": {
     "TP-01": {
       "login": "nora.keller",
@@ -186,6 +186,6 @@
   },
   "lasttest": {
     "_hinweis": "Annahme A-09: alle 50 Konten gleichzeitig. Statt 50 zusätzlicher Konten werden die 50 vorhandenen Konten verwendet, ihre Lastbuchungen tragen die Notiz TVZES-LAST und werden am Ende gelöscht.",
-    "konten": "alle 50 Konten aus ina3c-g06.md"
+    "konten": "alle 50 Konten der Testumgebung g06 (testdaten/lastkonten.json)"
   }
 }

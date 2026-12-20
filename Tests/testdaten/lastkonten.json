@@ -1,5 +1,5 @@
 {
- "_hinweis": "Alle 50 Konten der Testumgebung (ina3c-g06.md) für TB-4",
+ "_hinweis": "Alle 50 Konten der Testumgebung g06 für TB-4 (Passwort aus .env)",
  "tage": {
   "_hinweis": "Wochenenden ohne Bestandsbuchungen, damit Lastbuchungen nichts überschneiden",
   "gleichzeitig": "2026-12-13",

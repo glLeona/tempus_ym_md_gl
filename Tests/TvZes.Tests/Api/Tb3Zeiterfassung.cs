@@ -231,19 +231,20 @@ public class Tb3Zeiterfassung(Tb3Kontext k) : IClassFixture<Tb3Kontext>
     public Task TF_VA_05_01() => Faelle.Ausfuehren(new Meta
     {
         Anforderung = "FA-VA-05, F02", Prio = 2, Methode = "Grenzwertanalyse Datum/Uhrzeit", Testperson = "TP-01",
-        Soll = "Arbeitszeit morgen: abgelehnt mit Meldung; heute mit Ende 23:59 (nach jetzt): abgelehnt; Ferien nächster Monat: gespeichert.",
+        Soll = "Arbeitszeit morgen: abgelehnt mit Meldung; heute 23:59–24:00 (Ende liegt immer nach jetzt): abgelehnt; Ferien nächster Monat: gespeichert.",
     }, async f =>
     {
         var heute = (await Nora.State()).S("today");
         var morgen = await Nora.Buchen(new { day = PlusTage(heute, 1), from = "08:00", to = "09:00", projectId = P1, note = "TVZES-VA-05" });
-        var spaeter = await Nora.Buchen(new { day = heute, from = "23:58", to = "23:59", projectId = P1, note = "TVZES-VA-05" });
+        // Ende 24:00 liegt am heutigen Server-Tag zu jeder Uhrzeit in der Zukunft: unabhängig von der Uhr des Testrechners
+        var spaeter = await Nora.Buchen(new { day = heute, from = "23:59", to = "24:00", projectId = P1, note = "TVZES-VA-05" });
         f.PruefeMeldung(morgen);
-        if (DateTime.Now.Hour < 23) f.PruefeMeldung(spaeter, "zukunft");
+        f.PruefeMeldung(spaeter, "zukunft");
         var naechster = NaechsterMonat(Monat(heute)) + "-12";
         var fer = await Nora.Post("api/absences", new { von = naechster, bis = naechster, kind = "Ferien", note = "TVZES-VA-05" });
         f.Hart.Gleich(fer.Status, 204, $"Ferien {naechster} ({fer.Text})");
         foreach (var a in (await Nora.State()).L("absences").Where(x => x.S("note") == "TVZES-VA-05" && x.S("status") == "Beantragt")) await Nora.Put($"api/absences/{a.I("id")}", new { status = "Zurückgezogen" });
-        f.Ist($"morgen: {morgen.Beleg}; heute bis 23:59: {spaeter.Beleg}; Ferien {naechster}: {fer.Status}");
+        f.Ist($"morgen: {morgen.Beleg}; heute 23:59–24:00: {spaeter.Beleg}; Ferien {naechster}: {fer.Status}");
     });
 
     [Fact(DisplayName = "TF-VA-05-02 · Datum vor Eintritt und ausserhalb 2000–2099")]
