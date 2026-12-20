@@ -165,7 +165,7 @@
     "testfaelle": [
       "TF-ZU-02-01"
     ],
-    "schritte": "npm run last:gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig).",
+    "schritte": "dotnet run --project TvZes.Werkzeuge -- last gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig).",
     "testdaten": "50 Konten aus testdaten/lastkonten.json, Tag 13.12.2026, Notiz TVZES-LAST",
     "erwartet": "Alle 50 angemeldet; 500 Einträge; p95 ≤ 2 s.",
     "tatsaechlich": "2 Anmeldungen HTTP 503 «Datenbank momentan nicht verfügbar»; Anmeldung aller 29 s; 480/480 gesendete Einträge korrekt gespeichert (keine Verluste/Duplikate), aber Speichern Median 10,9 s, p95 11,2 s.",

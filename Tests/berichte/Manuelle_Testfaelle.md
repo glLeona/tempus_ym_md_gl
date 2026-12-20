@@ -6,7 +6,7 @@ durchgeführt.** Im Abschlussbericht stehen sie als offene Prüfungen. Die Ergeb
 Ende ein (Status: bestanden / nicht bestanden / blockiert).
 
 Allgemeine Vorbedingungen: Testumgebung `https://g06.ina3c.gbssg.ch`, Software 1.1.0 (Frontend-Stand 26.11.2026,
-tempus.js-Hash `fe03e9264b4702ee`). Vor dem Test `npm run aufraeumen` ausführen. Alle Bemerkungen beginnen mit `TVZES-M`.
+tempus.js-Hash `fe03e9264b4702ee`). Vor dem Test `dotnet run --project TvZes.Werkzeuge -- aufraeumen` ausführen. Alle Bemerkungen beginnen mit `TVZES-M`.
 
 ---
 
@@ -42,7 +42,7 @@ tempus.js-Hash `fe03e9264b4702ee`). Vor dem Test `npm run aufraeumen` ausführen
 
 | | |
 |---|---|
-| Automatisch | `npm run test:firefox` auf einem Rechner, auf dem Firefox starten darf (TF-KO-01-01 und TF-RE-01-01 mit @stichprobe). |
+| Automatisch | `TVZES_FIREFOX=1 dotnet test TvZes.Tests --filter "DisplayName~stichprobe-firefox"` auf einem Rechner, auf dem Firefox starten darf (TF-KO-01-01 und TF-RE-01-01 in der Umgebung stichprobe-firefox). |
 | Manuell | Alternativ TF-KO-01-01 im aktuellen Firefox und in der Vorgängerversion von Hand durchführen. |
 
 ## TF-ZU-04-01 · Hinweis nach automatischer Abmeldung (NFA-ZU-04, Prio 2)

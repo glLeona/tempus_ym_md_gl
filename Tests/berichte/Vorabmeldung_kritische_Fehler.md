@@ -35,5 +35,5 @@
 ## Bitte an das Entwicklungsteam
 
 1. Korrektur mit eindeutiger Versionsangabe liefern (die Version ist in der Anwendung nicht ablesbar, FB-18).
-2. Wir testen sofort nach: `npm run nachtest -- FB-01 FB-02 --version="<gelieferte Version>"`, danach Regressionstest.
+2. Wir testen sofort nach: `dotnet run --project TvZes.Werkzeuge -- nachtest FB-01 FB-02 --version="<gelieferte Version>"`, danach Regressionstest.
 3. Rückfrage zu FB-01: Welcher Feiertagskalender gilt (Annahme A-05: gesetzliche Feiertage Kanton St.Gallen)?

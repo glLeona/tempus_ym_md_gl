@@ -1,0 +1,67 @@
+{
+  "_hinweis": "Von Hand vorab berechnete Sollwerte (Referenzrechnung, TK 5.3). Grundlage: Klärung F-1 durch Pflichtenheft Tempus 1.1.0 F07/F08/F11: Sollzeit = persönlicher Wochenplan, 40 h = 100 %, ein Tag mit Plan 480 min = 8 h. Annahme A-04 (42 h, 8 h 24 min) ist damit ersetzt. Kalender 2026: Oktober 22, November 21, Dezember 23 Werktage (Mo–Fr), 1.–19.12.2026: 14 Werktage. Alle Werte in Minuten.",
+  "kalender": { "2026-10": 22, "2026-11": 21, "2026-12": 23, "2026-12_bis_19": 14 },
+  "TF-AR-01-01": {
+    "testperson": "TP-02", "pensum": "50 % = 240 min Mo–Fr",
+    "soll": { "2026-10": 5280, "2026-11": 5040 },
+    "rechnung": "Okt 22 × 240 = 5280 (88 h 00), Nov 21 × 240 = 5040 (84 h 00)",
+    "ph_ursprung": "PH FA-AR-01 mit A-04: 21 × 8 h 24 × 50 % = 88 h 12 min (5292) – durch Klärung F-1 ersetzt"
+  },
+  "TF-AR-03-01": {
+    "testperson": "TP-01", "anfangssaldo": 90,
+    "soll": { "2026-10": 10560, "2026-11": 10080 },
+    "ist_ausgangsstand": { "2026-10": 10560, "2026-11": 9130 },
+    "saldo_ende": { "2026-10": 90, "2026-11": -860 },
+    "rechnung": "Ende Okt = 90 + 10560 − 10560 = 90; Ende Nov = 90 + 9130 − 10080 = −860 (−14 h 20 min); Vortrag Dez = −860"
+  },
+  "TF-AR-03-02": {
+    "testperson": "TP-02", "anfangssaldo": 0,
+    "soll": { "2026-10": 5280, "2026-11": 5040 },
+    "ist_ausgangsstand": { "2026-10": 5280, "2026-11": 4570 },
+    "saldo_ende": { "2026-10": 0, "2026-11": -470 },
+    "rechnung": "Gleitzeitsaldo bei Teilzeit: Ende Nov = 0 + (5280 − 5280) + (4570 − 5040) = −470 (−7 h 50 min)"
+  },
+  "TF-AR-04-01": {
+    "testperson": "TP-03", "wechsel": "2026-11-16", "plan_vorher": [480,480,480,480,480,0,0], "plan_nachher": [240,240,240,240,240,0,0],
+    "soll_nov": 7440, "soll_nov_ohne_wechsel": 10080,
+    "rechnung": "1.–15.11.: 10 Werktage × 480 = 4800; 16.–30.11.: 11 Werktage × 240 = 2640; Total 7440 (124 h 00)"
+  },
+  "TF-AR-05-01": {
+    "testperson": "TP-04", "eintritt": "2026-11-16", "soll_nov": 5280,
+    "rechnung": "16.–30.11.: 11 Werktage × 480 = 5280 (88 h 00)"
+  },
+  "TF-AR-06-01": {
+    "testperson": "TP-01", "korrektur": 120,
+    "rechnung": "Buchung im November um 2 h verlängert: Ist Nov +120, Saldo Ende Nov +120, Vortrag und Saldo Dez +120, Projektsumme Nov +120, Gesamtsumme +120. Nach Rückbau: alle Werte wie vorher."
+  },
+  "TF-AR-07-01": {
+    "intervalle": [{"von":"00:07","bis":"01:00","pause":0},{"von":"01:18","bis":"02:12","pause":1},{"von":"02:29","bis":"03:24","pause":2},{"von":"03:40","bis":"04:36","pause":0},{"von":"04:51","bis":"05:48","pause":1},{"von":"06:02","bis":"07:00","pause":2},{"von":"07:13","bis":"08:12","pause":0},{"von":"08:24","bis":"09:17","pause":1},{"von":"09:35","bis":"10:29","pause":2},{"von":"10:46","bis":"11:41","pause":0},{"von":"11:57","bis":"12:53","pause":1},{"von":"13:08","bis":"14:05","pause":2},{"von":"14:19","bis":"15:17","pause":0},{"von":"15:30","bis":"16:29","pause":1},{"von":"16:41","bis":"17:34","pause":2},{"von":"17:52","bis":"18:46","pause":0},{"von":"19:03","bis":"19:58","pause":1},{"von":"20:14","bis":"21:10","pause":2},{"von":"21:25","bis":"22:22","pause":0},{"von":"22:36","bis":"23:34","pause":1}],
+    "summe": 1098,
+    "rechnung": "20 Buchungen mit ungeraden Zeiten, Netto 53+53+53+56+56+56+59+52+52+55+55+55+58+58+51+54+54+54+57+57 = 1098 min (18 h 18 min)"
+  },
+  "TF-AR-08-02": {
+    "testperson": "TP-02", "tagesplan": 240,
+    "abwesenheiten": [
+      { "art": "Ferien", "von": "2026-12-14", "bis": "2026-12-15" },
+      { "art": "Gleitzeitabbau", "von": "2026-12-16", "bis": "2026-12-16" },
+      { "art": "Unbezahlter Urlaub", "von": "2026-12-17", "bis": "2026-12-17" }
+    ],
+    "erwartet_tage": {
+      "2026-12-14": { "soll": 240, "gutschrift": 240, "delta": 0 },
+      "2026-12-15": { "soll": 240, "gutschrift": 240, "delta": 0 },
+      "2026-12-16": { "soll": 240, "gutschrift": 0, "delta": -240 },
+      "2026-12-17": { "soll": 0, "gutschrift": 0, "delta": 0 }
+    },
+    "erwartet_aenderung": { "gutschrift": 480, "soll": -240, "differenz": 720, "unbezahlt": 240 },
+    "erwartet_monat_bei_stichtag_2026-12-19": { "soll": 3120, "gutschrift": 480, "arbeit": 0, "differenz": -2640 },
+    "rechnung": "Stichtag 19.12.: 14 Werktage × 240 = 3360 Plan. Unbezahlter Urlaub −240 → Soll 3120. Ferien 2 × 240 = 480 Gutschrift. Gleitzeitabbau: Soll bleibt, Gutschrift 0. Differenz = 0 + 480 − 3120 = −2640 (vorher −3360)."
+  },
+  "TF-AB-02-01": { "testperson": "TP-02", "gutschrift_ferientag": 240, "ph_ursprung": "PH FA-AB-02: 4 h 12 min (A-04) – durch Klärung F-1 ersetzt: Tagesplan 50 % = 4 h 00" },
+  "TF-AB-03-01": { "testperson": "TP-01", "von": "2026-12-21", "bis": "2026-12-27", "tage_angerechnet": 4, "gutschrift": 1920, "rechnung": "Mo 21. bis Do 24.12. = 4 × 480; 25.12. Weihnachten (Feiertag SG), 26./27.12. Wochenende" },
+  "TF-AB-04-01": { "testperson": "TP-01", "feiertag": "2026-12-25", "soll_feiertag": 0, "soll_woche_21_25": 1920 },
+  "TF-ZE-01-01": { "von": "08:00", "bis": "12:30", "pause": 30, "netto": 240, "quelle": "Pflichtenheft Tempus F06" },
+  "TF-LO-01": { "testperson": "TP-14", "plan": [30,0,0,0,0,0,0], "eintritt": "2026-12-01", "arbeit": { "tag": "2026-12-01", "von": "08:00", "bis": "15:30", "pause": 0 }, "ferien": "2026-12-07",
+    "ansatz": 30.00, "zulagen": 20.00, "abzuege": 35.00, "grundlohn": 240.00, "brutto": 260.00, "netto": 225.00,
+    "rechnung": "30.00 × (450 + 30) ÷ 60 = 240.00; Brutto 240 + 20 = 260.00; Netto 260 − 35 = 225.00 (Abnahmebeispiel Tempus F19–F21)" },
+  "TB-4": { "benutzer": 50, "dauer_min": 60, "p95_ms": 2000, "fehlerquote_max": 0.01, "auswertung_max_ms": 5000, "gleichzeitig_eintraege_je_benutzer": 10, "erwartet_eintraege": 500 }
+}

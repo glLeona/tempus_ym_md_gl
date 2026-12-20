@@ -1,0 +1,431 @@
+{
+ "_quelle": "Pflichtenheft TV-ZES-P2-PH v1.2, Kap. 6 (FA/NFA mit Prio)",
+ "anforderungen": [
+  {
+   "id": "FA-ZE-01",
+   "prio": 1,
+   "anforderung": "Die mitarbeitende Person erfasst eine Arbeitszeit mit Datum, Projekt, Beginn, Ende und optionaler Bemerkung.",
+   "kriterium": "Nach dem Speichern erscheint der Eintrag mit identischen Werten in der Tagesübersicht; die Dauer entspricht Ende minus Beginn."
+  },
+  {
+   "id": "FA-ZE-02",
+   "prio": 1,
+   "anforderung": "Pro Tag können mehrere Einträge auf verschiedene Projekte erfasst werden.",
+   "kriterium": "Drei Einträge auf drei Projekte am selben Tag werden gespeichert, das Tagestotal entspricht der Summe der Einträge."
+  },
+  {
+   "id": "FA-ZE-03",
+   "prio": 1,
+   "anforderung": "Zur Auswahl stehen nur aktive Projekte, denen die Person zugewiesen ist.",
+   "kriterium": "Nicht zugewiesene und deaktivierte Projekte erscheinen nicht in der Auswahlliste."
+  },
+  {
+   "id": "FA-ZE-04",
+   "prio": 1,
+   "anforderung": "Mitarbeitender bearbeitet und löscht eigene Einträge, solange der Monat nicht abgeschlossen ist.",
+   "kriterium": "Änderungen und Löschungen sind nach dem Speichern sichtbar, Tages-, Monats- und Projektsummen sind sofort nachgeführt."
+  },
+  {
+   "id": "FA-ZE-05",
+   "prio": 1,
+   "anforderung": "Nach dem Monatsabschluss sind die Einträge dieses Monats für Mitarbeitende gesperrt.",
+   "kriterium": "Bearbeiten und Löschen im abgeschlossenen Monat ist für Mitarbeitender nicht möglich (Funktion ausgeblendet oder Meldung «Monat abgeschlossen»), die Daten bleiben unverändert."
+  },
+  {
+   "id": "FA-ZE-06",
+   "prio": 1,
+   "anforderung": "Nachträgliche Korrekturen in abgeschlossenen Monaten nimmt das Personalbüro vor. Jede Korrektur wird protokolliert (Benutzer, Zeitpunkt, alter und neuer Wert, Begründung).",
+   "kriterium": "Nach einer Korrektur enthält das Änderungsprotokoll alle fünf Angaben, ohne Begründung lässt sich die Korrektur nicht speichern."
+  },
+  {
+   "id": "FA-ZE-07",
+   "prio": 2,
+   "anforderung": "Die mitarbeitende Person sieht eine Wochenübersicht mit Tagestotal, Tagessoll und Differenz.",
+   "kriterium": "Alle angezeigten Werte stimmen mit der Referenzberechnung überein (Abweichung 0 Minuten)."
+  },
+  {
+   "id": "FA-ZE-08",
+   "prio": 3,
+   "anforderung": "Ein bestehender Eintrag kann mit einer Aktion auf einen anderen Tag kopiert werden.",
+   "kriterium": "Der kopierte Eintrag enthält Projekt, Beginn, Ende und Bemerkung des Originals."
+  },
+  {
+   "id": "FA-ZE-09",
+   "prio": 3,
+   "anforderung": "Unterwegs können Zeiten auch ohne Netzverbindung erfasst und später synchronisiert werden.",
+   "kriterium": "Offline erfasste Einträge werden nach Wiederverbindung vollständig und ohne Duplikate übertragen."
+  },
+  {
+   "id": "FA-VA-01",
+   "prio": 1,
+   "anforderung": "Fehlt ein Pflichtfeld (Datum, Projekt, Beginn, Ende), wird das Speichern verhindert.",
+   "kriterium": "Für jedes fehlende Pflichtfeld erscheint eine Meldung beim betroffenen Feld; es wird kein Eintrag gespeichert."
+  },
+  {
+   "id": "FA-VA-02",
+   "prio": 1,
+   "anforderung": "Einträge mit Ende vor oder gleich Beginn werden abgelehnt.",
+   "kriterium": "Grenzwerte: 08:00–08:00 und 08:00–07:59 werden abgelehnt; 08:00–08:01 wird gespeichert (Dauer 1 Minute)."
+  },
+  {
+   "id": "FA-VA-03",
+   "prio": 1,
+   "anforderung": "Überschneidende Einträge derselben Person am selben Tag werden abgelehnt.",
+   "kriterium": "Vorhanden: 08:00–10:00. Neuer Eintrag 09:30–11:00 wird mit Meldung abgelehnt; 10:00–11:00 (angrenzend) wird gespeichert."
+  },
+  {
+   "id": "FA-VA-04",
+   "prio": 1,
+   "anforderung": "Ungültige Formate bei Datum und Uhrzeit werden abgelehnt.",
+   "kriterium": "Eingaben wie 31.02.2026, 24:60, 25:00 oder Buchstaben werden mit Meldung abgelehnt."
+  },
+  {
+   "id": "FA-VA-05",
+   "prio": 2,
+   "anforderung": "Arbeitszeiten mit Datum in der Zukunft werden abgelehnt; Abwesenheiten in der Zukunft sind erlaubt.",
+   "kriterium": "Arbeitszeit für morgen: abgelehnt mit Meldung. Ferientag für nächsten Monat: gespeichert."
+  },
+  {
+   "id": "FA-VA-06",
+   "prio": 1,
+   "anforderung": "Fehlermeldungen sind verständlich: Sie sind auf Deutsch und nennen das betroffene Feld, die Ursache und einen Korrekturhinweis.",
+   "kriterium": "Jede Meldung in den Negativtestfällen enthält Feld, Ursache und Korrekturhinweis; es erscheinen keine technischen Meldungen (z. B. Stacktrace, SQL-Fehler, Fehlercode ohne Erklärung)."
+  },
+  {
+   "id": "FA-VA-07",
+   "prio": 1,
+   "anforderung": "Bei einer abgelehnten Eingabe bleiben die eingegebenen Werte im Formular erhalten und bereits gespeicherte Daten unverändert.",
+   "kriterium": "Nach der Fehlermeldung sind alle Felder noch befüllt; der Datenbestand ist vor und nach dem Fehlversuch identisch."
+  },
+  {
+   "id": "FA-VA-08",
+   "prio": 2,
+   "anforderung": "Das Zeiterfassungssystem warnt bei Verstössen gegen das Arbeitsgesetz: Wochenarbeitszeit über 45 h (Art. 9 ArG) oder tägliche Ruhezeit unter 11 h (Art. 15a ArG).",
+   "kriterium": "Bei 45 h 01 min pro Woche bzw. 10 h 59 min Ruhezeit erscheint eine Warnung, das Speichern bleibt möglich. Bei genau 45 h bzw. 11 h erscheint keine Warnung."
+  },
+  {
+   "id": "FA-VA-09",
+   "prio": 2,
+   "anforderung": "Wird derselbe Eintrag in zwei Sitzungen gleichzeitig bearbeitet (z. B. PC und Smartphone), überschreibt die zweite Speicherung die erste nicht unbemerkt.",
+   "kriterium": "Die zweite Speicherung führt zu einer Konfliktmeldung oder zum Neuladen, keine Änderung geht ohne Hinweis verloren."
+  },
+  {
+   "id": "FA-AB-01",
+   "prio": 1,
+   "anforderung": "Mitarbeitender erfasst Abwesenheiten der Typen Ferien, Krankheit, Unfall, Militär-/Zivildienst/Zivilschutz und übrige bezahlte Abwesenheit ganz oder halbtags, als einzelner Tag oder Zeitraum.",
+   "kriterium": "Jede gespeicherte Abwesenheit erscheint mit Typ und Dauer in der Übersicht und in der Monatsabrechnung."
+  },
+  {
+   "id": "FA-AB-02",
+   "prio": 1,
+   "anforderung": "Ein ganzer Abwesenheitstag wird mit dem Tagessoll gemäss Pensum angerechnet, ein halber Tag mit der Hälfte.",
+   "kriterium": "Pensum 50 %: 1 Ferientag = 4 h 12 min; ½ Ferientag = 2 h 06 min."
+  },
+  {
+   "id": "FA-AB-03",
+   "prio": 1,
+   "anforderung": "Abwesenheiten an Wochenenden und Feiertagen werden nicht angerechnet.",
+   "kriterium": "Ferien Mo 21.12. bis So 27.12.2026: Es werden 4 Tage angerechnet (25.12. Feiertag, 26./27.12. Wochenende)."
+  },
+  {
+   "id": "FA-AB-04",
+   "prio": 1,
+   "anforderung": "Hinterlegte Feiertage reduzieren die Sollarbeitszeit automatisch auf 0.",
+   "kriterium": "Woche 21.–25.12.2026, Pensum 100 %: Wochensoll = 4 × 8 h 24 min = 33 h 36 min."
+  },
+  {
+   "id": "FA-AB-05",
+   "prio": 2,
+   "anforderung": "Arbeitszeit und Abwesenheit am selben Tag werden zusammengezählt.",
+   "kriterium": "Pensum 100 %, ½ Ferientag (4 h 12 min) und 4 h Arbeitszeit ergeben eine Ist-Arbeitszeit von 8 h 12 min."
+  },
+  {
+   "id": "FA-AB-06",
+   "prio": 2,
+   "anforderung": "Mitarbeitender sieht das Ferienguthaben: Anspruch, bezogene Tage und Restguthaben im laufenden Jahr.",
+   "kriterium": "Restguthaben = Anspruch minus bezogene Tage; Werte stimmen mit der Referenzberechnung überein."
+  },
+  {
+   "id": "FA-AB-07",
+   "prio": 1,
+   "anforderung": "Personalbüro erfasst, ändert und löscht Abwesenheiten aller Personen (z. B. Krankheit oder Militärdienst bei Abwesenheit der Person).",
+   "kriterium": "Eine von Personalbüro erfasste Abwesenheit erscheint bei der betroffenen Person und in deren Monatsabrechnung; die Änderung ist im Änderungsprotokoll ersichtlich."
+  },
+  {
+   "id": "FA-AB-08",
+   "prio": 3,
+   "anforderung": "Ferienanträge werden durch die vorgesetzte Person digital bewilligt.",
+   "kriterium": "Ein Antrag erhält den Status «beantragt», «bewilligt» oder «abgelehnt»."
+  },
+  {
+   "id": "FA-AR-01",
+   "prio": 1,
+   "anforderung": "Die Sollarbeitszeit pro Monat beträgt: Arbeitstage (Mo–Fr ohne Feiertage) × 8 h 24 min × Pensum.",
+   "kriterium": "November 2026 (21 Arbeitstage), Pensum 50 %: Soll = 88 h 12 min. Für alle Testpersonen Abweichung 0 Minuten zur Referenz."
+  },
+  {
+   "id": "FA-AR-02",
+   "prio": 1,
+   "anforderung": "Die Ist-Arbeitszeit ist die Summe der erfassten Arbeitszeiten und der angerechneten Abwesenheiten.",
+   "kriterium": "Abweichung 0 Minuten zur Referenzberechnung für alle Testpersonen und Testmonate."
+  },
+  {
+   "id": "FA-AR-03",
+   "prio": 1,
+   "anforderung": "Gleitzeitsaldo Monatsende = Saldo Vormonat + Ist-Arbeitszeit - Sollarbeitszeit. Der Saldo wird in den Folgemonat übertragen.",
+   "kriterium": "Saldo-Werte über drei aufeinanderfolgende Monate stimmen mit der Referenz überein (inkl. negativer Saldi)."
+  },
+  {
+   "id": "FA-AR-04",
+   "prio": 1,
+   "anforderung": "Eine Pensumänderung während des Monats wird tagesgenau berücksichtigt.",
+   "kriterium": "100 % bis 15.11.2026, ab 16.11.2026 50 %: Soll November = 10 × 8 h 24 min + 11 × 4 h 12 min = 130 h 12 min."
+  },
+  {
+   "id": "FA-AR-05",
+   "prio": 2,
+   "anforderung": "Bei Ein- oder Austritt während des Monats zählt die Sollarbeitszeit nur ab Eintritts- bzw. bis Austrittsdatum.",
+   "kriterium": "Eintritt 16.11.2026, Pensum 100 %: Soll November = 11 × 8 h 24 min = 92 h 24 min."
+  },
+  {
+   "id": "FA-AR-06",
+   "prio": 1,
+   "anforderung": "Nachträgliche Korrekturen (FA-ZE-06) aktualisieren den Saldo des korrigierten Monats und aller Folgemonate.",
+   "kriterium": "Korrektur +2 h im Oktober: Saldo Ende Oktober und Ende November steigen je um 2 h; die Projektsumme steigt um 2 h."
+  },
+  {
+   "id": "FA-AR-07",
+   "prio": 1,
+   "anforderung": "Alle Berechnungen sind minutengenau, es entstehen keine kumulierten Rundungsdifferenzen.",
+   "kriterium": "20 Einträge mit ungeraden Zeiten (z. B. 07:53–12:07) ergeben auf die Minute dieselbe Summe wie die Referenz."
+  },
+  {
+   "id": "FA-AR-08",
+   "prio": 1,
+   "anforderung": "Das Personalbüro ruft pro Person und Monat eine Monatsabrechnung ab: Soll, Ist, Abwesenheiten nach Typ, Saldo Vormonat und Saldo Monatsende.",
+   "kriterium": "Alle genannten Werte sind vorhanden und stimmen mit der Referenz überein."
+  },
+  {
+   "id": "FA-AR-09",
+   "prio": 1,
+   "anforderung": "Personalbüro schliesst einen Monat ab. Danach gilt FA-ZE-05.",
+   "kriterium": "Nach dem Abschluss zeigt der Monat den Status «abgeschlossen»."
+  },
+  {
+   "id": "FA-AR-10",
+   "prio": 2,
+   "anforderung": "Personalbüro exportiert die Monatsabrechnungen aller Personen (PDF oder CSV).",
+   "kriterium": "Die exportierte Datei enthält alle Personen und dieselben Werte wie die Anzeige im Zeiterfassungssystem."
+  },
+  {
+   "id": "FA-AR-11",
+   "prio": 2,
+   "anforderung": "Mitarbeitender sieht den eigenen aktuellen Gleitzeitsaldo und die eigenen Monatsabrechnungen.",
+   "kriterium": "Die angezeigten Werte stimmen mit der Monatsabrechnung desPersonalbüros überein."
+  },
+  {
+   "id": "FA-PA-01",
+   "prio": 1,
+   "anforderung": "Projektleitung sieht für die eigenen Projekte die erfassten Stunden pro Person und das Total, filterbar nach Zeitraum.",
+   "kriterium": "Alle Werte entsprechen der Summe der Einzelbuchungen (Referenz), Projekte anderer Projektleitungen sind nicht sichtbar."
+  },
+  {
+   "id": "FA-PA-02",
+   "prio": 1,
+   "anforderung": "Entwicklungsleitung sieht eine Gesamtübersicht aller Projekte mit Stunden pro Projekt und Gesamttotal für einen wählbaren Zeitraum.",
+   "kriterium": "Gesamttotal = Summe aller Projektsummen = Summe aller Buchungen im Zeitraum."
+  },
+  {
+   "id": "FA-PA-03",
+   "prio": 1,
+   "anforderung": "Projektsummen bleiben auch nach Änderungen, Löschungen und Korrekturen konsistent.",
+   "kriterium": "Nach jeder Änderung aus FA-ZE-04 und FA-ZE-06 stimmt die Projektsumme mit der Summe der Zeiteinträge überein."
+  },
+  {
+   "id": "FA-PA-04",
+   "prio": 2,
+   "anforderung": "Projektauswertungen können als CSV- oder Excel-Datei exportiert werden.",
+   "kriterium": "Die exportierte Datei enthält dieselben Werte wie die Anzeige im Zeiterfassungssystem."
+  },
+  {
+   "id": "FA-PA-05",
+   "prio": 3,
+   "anforderung": "Das Zeiterfassungssystem zeigt pro Projekt einen Soll-Ist-Vergleich mit dem budgetierten Stundenaufwand.",
+   "kriterium": "Differenz = Budget minus erfasste Stunden."
+  },
+  {
+   "id": "FA-BR-01",
+   "prio": 1,
+   "anforderung": "Die Anwendung ist nur nach Anmeldung mit einem persönlichen Benutzerkonto nutzbar.",
+   "kriterium": "Ohne Anmeldung leitet jede Adresse (URL) der Anwendung auf die Anmeldeseite um."
+  },
+  {
+   "id": "FA-BR-02",
+   "prio": 1,
+   "anforderung": "Die Rechte jeder Rolle entsprechen der Berechtigungsmatrix in Anhang B.",
+   "kriterium": "Für jede Kombination aus Rolle und Funktion in Anhang B verhält sich das Zeiterfassungssystem wie definiert, 0 Abweichungen."
+  },
+  {
+   "id": "FA-BR-03",
+   "prio": 1,
+   "anforderung": "Mitarbeitender sieht und ändert ausschliesslich eigene Zeiten, Abwesenheiten und Saldi.",
+   "kriterium": "Fremde Daten sind weder über die Navigation noch durch Ändern einer ID in der URL abrufbar (Meldung «keine Berechtigung» oder HTTP-Status 403)."
+  },
+  {
+   "id": "FA-BR-04",
+   "prio": 1,
+   "anforderung": "Projektleitung sieht Zeiten nur auf eigenen Projekten und keine Personaldaten (Saldo, Pensum, Abwesenheitsgrund).",
+   "kriterium": "Zeiten auf fremden Projekten und Personaldaten sind weder über die Navigation noch über manipulierte URLs abrufbar."
+  },
+  {
+   "id": "FA-BR-05",
+   "prio": 1,
+   "anforderung": "Der Abwesenheitsgrund «Krankheit» oder «Unfall» ist nur für die betroffene Person und das Personalbüro sichtbar; andere Rollen sehen nur «abwesend».",
+   "kriterium": "Für Projektleitung und Entwicklungsleitung wird bei Krankheit oder Unfall nur «abwesend» angezeigt (Gesundheitsdaten, Art. 5 Bst. c DSG)."
+  },
+  {
+   "id": "FA-BR-06",
+   "prio": 1,
+   "anforderung": "Administration verwaltet Benutzerkonten, Rollen, Projekte und Projektzuweisungen.",
+   "kriterium": "Eine entzogene Rolle ist nach erneuter Anmeldung nicht mehr verfügbar; eine neue Projektzuweisung erscheint sofort in der Auswahl (FA-ZE-03)."
+  },
+  {
+   "id": "FA-BR-07",
+   "prio": 1,
+   "anforderung": "Personalbüro verwaltet Personaldaten: Pensum mit Gültig-ab-Datum, Ein- und Austrittsdatum, Ferienanspruch.",
+   "kriterium": "Ein neues Pensum mit Gültig-ab-Datum wirkt ab diesem Tag auf die Sollarbeitszeit (FA-AR-04)."
+  },
+  {
+   "id": "FA-BR-08",
+   "prio": 1,
+   "anforderung": "Deaktivierte Benutzerkonten (z. B. nach Austritt) können sich nicht mehr anmelden, ihre Daten bleiben erhalten.",
+   "kriterium": "Anmeldung mit deaktiviertem Konto wird abgelehnt, Zeiten und Abrechnungen der Person sind für das Personalbüro weiterhin abrufbar."
+  },
+  {
+   "id": "NFA-IF-01",
+   "prio": 1,
+   "anforderung": "Eine eingearbeitete Person (hat die Erfassung mindestens dreimal ausgeführt) erfasst einen Arbeitszeiteintrag in max. 1 Minute (von der Startseite nach der Anmeldung bis zur Speicherbestätigung).",
+   "kriterium": "3 Tester × 3 Durchläufe je auf Desktop und Smartphone: alle Messungen ≤ 60 s."
+  },
+  {
+   "id": "NFA-IF-02",
+   "prio": 2,
+   "anforderung": "Personen ohne Schulung können eine Arbeitszeit und einen Ferientag ohne Hilfe erfassen.",
+   "kriterium": "3 von 3 Testpersonen ohne Vorkenntnisse schaffen beide Aufgaben ohne Hilfe innert 5 Minuten."
+  },
+  {
+   "id": "NFA-IF-03",
+   "prio": 1,
+   "anforderung": "Oberfläche und Meldungen sind auf Deutsch, Datum im Format TT.MM.JJJJ, Uhrzeit im 24-Stunden-Format.",
+   "kriterium": "Prüfung aller Masken: 0 Abweichungen."
+  },
+  {
+   "id": "NFA-IF-04",
+   "prio": 3,
+   "anforderung": "Die Anwendung erfüllt die Barrierefreiheit nach den Web Content Accessibility Guidelines (WCAG 2.1), Stufe AA.",
+   "kriterium": "Prüfung mit einem Accessibility-Prüfwerkzeug: 0 Verstösse der Stufe AA."
+  },
+  {
+   "id": "NFA-KO-01",
+   "prio": 1,
+   "anforderung": "Das Zeiterfassungssystem ist in allen drei Nutzungsumgebungen voll funktionsfähig: Büro (Desktop-PC mit Microsoft Edge), Homeoffice (Notebook über VPN mit Google Chrome), unterwegs (Smartphone mit iOS/Safari oder Android/Chrome). Massgebend ist jeweils die bei Testbeginn neueste offizielle Version.",
+   "kriterium": "Alle Prio-1-Testfälle der Zeiterfassung (FA-ZE) sind auf jedem Referenzgerät bestanden. Version von Browser und Betriebssystem werden im Testprotokoll festgehalten."
+  },
+  {
+   "id": "NFA-KO-02",
+   "prio": 1,
+   "anforderung": "Die Darstellung passt sich an die Bildschirmgrösse an (Responsive Design).",
+   "kriterium": "Ab 360 px Bildschirmbreite sind alle Bedienelemente ohne horizontales Scrollen sichtbar und bedienbar."
+  },
+  {
+   "id": "NFA-KO-03",
+   "prio": 2,
+   "anforderung": "Das Zeiterfassungssystem funktioniert auch in weiteren Browsern (Mozilla Firefox, Vorgängerversionen).",
+   "kriterium": "Stichprobe der Prio-1-Testfälle der Zeiterfassung in Firefox bestanden."
+  },
+  {
+   "id": "NFA-LE-01",
+   "prio": 1,
+   "anforderung": "Bei 50 gleichzeitig aktiven Benutzern beträgt die Antwortzeit für Anmelden, Übersicht laden und Eintrag speichern für 95 % der Aktionen max. 2 Sekunden.",
+   "kriterium": "Lasttest über 60 Minuten mit 50 simulierten Benutzern: 95-%-Perzentil ≤ 2 s."
+  },
+  {
+   "id": "NFA-LE-02",
+   "prio": 2,
+   "anforderung": "Die Monatsabrechnung und die Gesamtübersicht über einen Monat aller Personen werden in max. 5 Sekunden angezeigt.",
+   "kriterium": "Je 5 Messungen bei max. 5 gleichzeitig aktiven Benutzern: alle ≤ 5 s."
+  },
+  {
+   "id": "NFA-ZU-01",
+   "prio": 1,
+   "anforderung": "Das Zeiterfassungssystem läuft unter Dauerlast stabil.",
+   "kriterium": "60 Minuten mit 50 simulierten Benutzern: kein Absturz, kein Neustart, Fehlerquote < 1 % der Anfragen."
+  },
+  {
+   "id": "NFA-ZU-02",
+   "prio": 1,
+   "anforderung": "Bei gleichzeitigem Speichern gehen keine Einträge verloren und es entstehen keine Duplikate.",
+   "kriterium": "50 Benutzer speichern gleichzeitig je 10 Einträge: Es sind danach genau 500 Einträge vorhanden."
+  },
+  {
+   "id": "NFA-ZU-03",
+   "prio": 1,
+   "anforderung": "Bricht die Verbindung beim Speichern ab (z. B. Funkloch unterwegs), entsteht weder ein unvollständiger noch ein doppelter Eintrag.",
+   "kriterium": "Test mit Flugmodus während des Speicherns: Meldung gemäss FA-VA-06, Eingaben bleiben im Formular, kein Teil- oder Doppeleintrag."
+  },
+  {
+   "id": "NFA-ZU-04",
+   "prio": 2,
+   "anforderung": "Nach einer automatischen Abmeldung bleiben gespeicherte Daten erhalten, ungespeicherte Eingaben gehen nicht ohne Hinweis verloren.",
+   "kriterium": "Nach Ablauf der Sitzung erscheint ein Hinweis, alle zuvor gespeicherten Einträge sind unverändert vorhanden."
+  },
+  {
+   "id": "NFA-SI-01",
+   "prio": 1,
+   "anforderung": "Alle Verbindungen sind verschlüsselt (HTTPS/TLS).",
+   "kriterium": "Ein Aufruf über HTTP wird auf HTTPS umgeleitet; der Browser zeigt ein gültiges Zertifikat."
+  },
+  {
+   "id": "NFA-SI-02",
+   "prio": 2,
+   "anforderung": "Nach 30 Minuten Inaktivität wird die Sitzung automatisch beendet.",
+   "kriterium": "Nach 30 min ohne Aktion führt die nächste Aktion zur Anmeldeseite, nach 29 min nicht."
+  },
+  {
+   "id": "NFA-SI-03",
+   "prio": 2,
+   "anforderung": "Nach 5 aufeinanderfolgenden fehlgeschlagenen Anmeldungen wird das Konto vorübergehend gesperrt.",
+   "kriterium": "Der 6. Versuch wird auch mit korrektem Passwort abgelehnt; die Sperre wird gemeldet."
+  },
+  {
+   "id": "NFA-SI-04",
+   "prio": 2,
+   "anforderung": "Meldungen bei fehlgeschlagener Anmeldung verraten nicht, ob der Benutzername existiert.",
+   "kriterium": "Falscher Benutzername und falsches Passwort führen zur identischen Meldung."
+  },
+  {
+   "id": "NFA-SI-05",
+   "prio": 2,
+   "anforderung": "Nach dem Abmelden sind geschützte Seiten nicht mehr sichtbar.",
+   "kriterium": "Die Zurück-Taste des Browsers zeigt nach dem Abmelden keine Daten an."
+  },
+  {
+   "id": "NFA-RE-01",
+   "prio": 1,
+   "anforderung": "Das Zeiterfassungssystem dient nicht der Überwachung des Verhaltens der Mitarbeitenden (Art. 26 ArGV 3), insbesondere erfasst es keine Standortdaten.",
+   "kriterium": "Auf dem Smartphone erscheint keine Standortabfrage, Detailansichten und Exporte enthalten keine Standortdaten."
+  },
+  {
+   "id": "NFA-RE-02",
+   "prio": 1,
+   "anforderung": "Arbeitszeitdaten bleiben mindestens fünf Jahre nach Ablauf ihrer Gültigkeit abrufbar (Art. 46 ArG, Art. 73 Abs. 2 ArGV 1). Projektsummen, die Grundlage für Rechnungen sind, bleiben zehn Jahre ab Ende des Geschäftsjahres abrufbar (Art. 958f OR).",
+   "kriterium": "Review der Lösch- und Archivierungseinstellungen mit dem Entwicklungsteam: keine automatische Löschung von Arbeitszeitdaten vor Ablauf von fünf Jahren und von Projektsummen vor Ablauf von zehn Jahren."
+  },
+  {
+   "id": "NFA-WA-01",
+   "prio": 2,
+   "anforderung": "Die installierte Softwareversion ist in der Anwendung ablesbar (z. B. in der Fusszeile oder unter «Info»).",
+   "kriterium": "Versionsnummer und Build-Datum sind sichtbar und stimmen mit den Release-Angaben des Entwicklungsteams überein."
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="TvZes.Kern/TvZes.Kern.csproj" />
+  <Project Path="TvZes.Tests/TvZes.Tests.csproj" />
+  <Project Path="TvZes.Werkzeuge/TvZes.Werkzeuge.csproj" />
+</Solution>

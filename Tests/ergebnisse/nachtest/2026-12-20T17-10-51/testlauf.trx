@@ -1,0 +1,148 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="1d80579c-388f-47e6-95a6-af224eee81db" name="leona@POCKETSAGE 2026-12-20 17:11:12" runUser="POCKETSAGE\leona" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-20T17:11:12.2853679+01:00" queuing="2026-12-20T17:11:12.2853688+01:00" start="2026-12-20T17:10:55.5155675+01:00" finish="2026-12-20T17:11:24.6979332+01:00" />
+  <TestSettings name="default" id="5799d9e3-083e-4e29-93ad-f4bd8756bce1">
+    <Deployment runDeploymentRoot="leona_POCKETSAGE_2026-12-20_17_11_12" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="333dace4-d708-4d6a-a1b6-549cbe714930" testId="5956982b-975a-e8a3-d241-b29f8fcd4031" testName="TF-BR-02-07-R-PL · Matrix F7 «Abwesenheiten anderer Personen» für R-PL(nr: 7, rolle: &quot;R-PL&quot;)" computerName="POCKETSAGE" duration="00:00:00.1310000" startTime="2026-12-20T17:11:15.2271064+01:00" endTime="2026-12-20T17:11:15.3598956+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="333dace4-d708-4d6a-a1b6-549cbe714930">
+      <Output>
+        <StdOut>Soll: PH Anhang B: erlaubt (nur «abwesend»)&#xD;
+Ist:  Zugriff verweigert · GET state?person 403; Projektbericht ohne Abwesenheitsangaben&#xD;
+Abweichung: R-PL F7: Soll erlaubt (nur «abwesend»): erwartet True, tatsächlich False</StdOut>
+        <ErrorInfo>
+          <Message>TvZes.Tests.Infrastruktur.Pruefabbruch : R-PL F7: Soll erlaubt (nur «abwesend»): erwartet True, tatsächlich False</Message>
+          <StackTrace>   at TvZes.Tests.Infrastruktur.Erwartung.Melden(Boolean ok, String text) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 67&#xD;
+   at TvZes.Tests.Infrastruktur.Erwartung.Gleich(Object ist, Object soll, String text) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 104&#xD;
+   at TvZes.Tests.Api.Tb2Berechtigungen.&lt;&gt;c__DisplayClass7_0.&lt;&lt;TF_BR_02&gt;b__1&gt;d.MoveNext() in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Api\Tb2Berechtigungen.cs:line 147&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 145&#xD;
+   at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 168&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="4b2274f1-567d-4314-af19-4bec229aa2f7" testId="651fd909-9e24-497f-2966-f6ef16cfb550" testName="TF-AB-04-01 · Feiertag 25.12.2026 reduziert die Sollzeit auf 0" computerName="POCKETSAGE" duration="00:00:00.0590000" startTime="2026-12-20T17:11:11.8709788+01:00" endTime="2026-12-20T17:11:11.9327889+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4b2274f1-567d-4314-af19-4bec229aa2f7">
+      <Output>
+        <StdOut>Soll: Soll 25.12. = 0, Wochensoll 21.–25.12. = 1920 min (4 × 8 h)&#xD;
+Ist:  Soll 25.12. = 480 min, Wochensoll 21.–25.12. = 2400 min (40 h 00 min). Tempus hat keinen Feiertagskalender (Pflichtenheft Tempus F08).&#xD;
+Abweichung: Soll am Feiertag: erwartet 0, tatsächlich 480 | Wochensoll 21.–25.12.: erwartet 1920, tatsächlich 2400</StdOut>
+        <ErrorInfo>
+          <Message>TvZes.Tests.Infrastruktur.Pruefabbruch : Wochensoll 21.–25.12.: erwartet 1920, tatsächlich 2400</Message>
+          <StackTrace>   at TvZes.Tests.Infrastruktur.Erwartung.Melden(Boolean ok, String text) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 67&#xD;
+   at TvZes.Tests.Infrastruktur.Erwartung.Gleich(Object ist, Object soll, String text) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 104&#xD;
+   at TvZes.Tests.Api.Tb1Abrechnung.&lt;&gt;c__DisplayClass23_0.&lt;&lt;TF_AB_04_01&gt;b__0&gt;d.MoveNext() in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Api\Tb1Abrechnung.cs:line 547&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 145&#xD;
+   at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 168&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2a4e14fe-d6cc-424b-9861-98b0f06905cd" testId="5bc33988-ca3c-2b89-c5a6-cc6b009653dd" testName="TF-AB-03-01 · Ferien über Weihnachten: Feiertag und Wochenende nicht angerechnet" computerName="POCKETSAGE" duration="00:00:00.9720000" startTime="2026-12-20T17:11:10.7603546+01:00" endTime="2026-12-20T17:11:11.8035399+01:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2a4e14fe-d6cc-424b-9861-98b0f06905cd">
+      <Output>
+        <StdOut>Soll: Mo 21. bis Do 24.12. = 4 × 480; 25.12. Weihnachten (Feiertag SG), 26./27.12. Wochenende: Gutschrift 1920 min&#xD;
+Ist:  Gutschrift 21.–27.12.: 2400 min (5 Tage: 21, 22, 23, 24, 25). 25.12. wird als Arbeitstag gutgeschrieben.&#xD;
+Abweichung: Gutschrift Ferien 21.–27.12.: erwartet 1920, tatsächlich 2400</StdOut>
+        <ErrorInfo>
+          <Message>TvZes.Tests.Infrastruktur.Pruefabbruch : Gutschrift Ferien 21.–27.12.: erwartet 1920, tatsächlich 2400</Message>
+          <StackTrace>   at TvZes.Tests.Infrastruktur.Erwartung.Melden(Boolean ok, String text) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 67&#xD;
+   at TvZes.Tests.Infrastruktur.Erwartung.Gleich(Object ist, Object soll, String text) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 104&#xD;
+   at TvZes.Tests.Api.Tb1Abrechnung.&lt;&gt;c__DisplayClass22_0.&lt;&lt;TF_AB_03_01&gt;b__0&gt;d.MoveNext() in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Api\Tb1Abrechnung.cs:line 528&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at TvZes.Tests.Api.Tb1Abrechnung.&lt;&gt;c__DisplayClass22_0.&lt;&lt;TF_AB_03_01&gt;b__0&gt;d.MoveNext() in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Api\Tb1Abrechnung.cs:line 528&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 145&#xD;
+   at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung) in C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs:line 168&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="TF-AB-04-01 · Feiertag 25.12.2026 reduziert die Sollzeit auf 0" storage="c:\tempus_ym_md_gl\tests\tvzes.tests\bin\debug\net10.0\tvzes.tests.dll" id="651fd909-9e24-497f-2966-f6ef16cfb550">
+      <Execution id="4b2274f1-567d-4314-af19-4bec229aa2f7" />
+      <TestMethod codeBase="C:\tempus_ym_md_gl\Tests\TvZes.Tests\bin\Debug\net10.0\TvZes.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TvZes.Tests.Api.Tb1Abrechnung" name="TF_AB_04_01" />
+    </UnitTest>
+    <UnitTest name="TF-AB-03-01 · Ferien über Weihnachten: Feiertag und Wochenende nicht angerechnet" storage="c:\tempus_ym_md_gl\tests\tvzes.tests\bin\debug\net10.0\tvzes.tests.dll" id="5bc33988-ca3c-2b89-c5a6-cc6b009653dd">
+      <Execution id="2a4e14fe-d6cc-424b-9861-98b0f06905cd" />
+      <TestMethod codeBase="C:\tempus_ym_md_gl\Tests\TvZes.Tests\bin\Debug\net10.0\TvZes.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TvZes.Tests.Api.Tb1Abrechnung" name="TF_AB_03_01" />
+    </UnitTest>
+    <UnitTest name="TF-BR-02-07-R-PL · Matrix F7 «Abwesenheiten anderer Personen» für R-PL(nr: 7, rolle: &quot;R-PL&quot;)" storage="c:\tempus_ym_md_gl\tests\tvzes.tests\bin\debug\net10.0\tvzes.tests.dll" id="5956982b-975a-e8a3-d241-b29f8fcd4031">
+      <Execution id="333dace4-d708-4d6a-a1b6-549cbe714930" />
+      <TestMethod codeBase="C:\tempus_ym_md_gl\Tests\TvZes.Tests\bin\Debug\net10.0\TvZes.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="TvZes.Tests.Api.Tb2Berechtigungen" name="TF_BR_02" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="5956982b-975a-e8a3-d241-b29f8fcd4031" executionId="333dace4-d708-4d6a-a1b6-549cbe714930" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="651fd909-9e24-497f-2966-f6ef16cfb550" executionId="4b2274f1-567d-4314-af19-4bec229aa2f7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5bc33988-ca3c-2b89-c5a6-cc6b009653dd" executionId="2a4e14fe-d6cc-424b-9861-98b0f06905cd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="3" executed="3" passed="0" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v4.0.2+d799250f0b (64-bit .NET 10.0.16)&#xD;
+[xUnit.net 00:00:00.44]   Discovering: TvZes.Tests&#xD;
+[xUnit.net 00:00:00.98]   Discovered:  TvZes.Tests&#xD;
+[xUnit.net 00:00:01.39]   Starting:    TvZes.Tests&#xD;
+[xUnit.net 00:00:15.58]       TvZes.Tests.Infrastruktur.Pruefabbruch : Gutschrift Ferien 21.–27.12.: erwartet 1920, tatsächlich 2400&#xD;
+[xUnit.net 00:00:15.58]       Stack Trace:&#xD;
+[xUnit.net 00:00:15.58]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(67,0): at TvZes.Tests.Infrastruktur.Erwartung.Melden(Boolean ok, String text)&#xD;
+[xUnit.net 00:00:15.58]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(104,0): at TvZes.Tests.Infrastruktur.Erwartung.Gleich(Object ist, Object soll, String text)&#xD;
+[xUnit.net 00:00:15.58]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Api\Tb1Abrechnung.cs(528,0): at TvZes.Tests.Api.Tb1Abrechnung.&lt;&gt;c__DisplayClass22_0.&lt;&lt;TF_AB_03_01&gt;b__0&gt;d.MoveNext()&#xD;
+[xUnit.net 00:00:15.58]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:15.58]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Api\Tb1Abrechnung.cs(528,0): at TvZes.Tests.Api.Tb1Abrechnung.&lt;&gt;c__DisplayClass22_0.&lt;&lt;TF_AB_03_01&gt;b__0&gt;d.MoveNext()&#xD;
+[xUnit.net 00:00:15.58]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:15.58]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(145,0): at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung)&#xD;
+[xUnit.net 00:00:15.58]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(168,0): at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung)&#xD;
+[xUnit.net 00:00:15.58]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:15.58]       Output:&#xD;
+[xUnit.net 00:00:15.58]         Soll: Mo 21. bis Do 24.12. = 4 × 480; 25.12. Weihnachten (Feiertag SG), 26./27.12. Wochenende: Gutschrift 1920 min&#xD;
+[xUnit.net 00:00:15.58]         Ist:  Gutschrift 21.–27.12.: 2400 min (5 Tage: 21, 22, 23, 24, 25). 25.12. wird als Arbeitstag gutgeschrieben.&#xD;
+[xUnit.net 00:00:15.58]         Abweichung: Gutschrift Ferien 21.–27.12.: erwartet 1920, tatsächlich 2400&#xD;
+[xUnit.net 00:00:15.70]       TvZes.Tests.Infrastruktur.Pruefabbruch : Wochensoll 21.–25.12.: erwartet 1920, tatsächlich 2400&#xD;
+[xUnit.net 00:00:15.70]       Stack Trace:&#xD;
+[xUnit.net 00:00:15.70]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(67,0): at TvZes.Tests.Infrastruktur.Erwartung.Melden(Boolean ok, String text)&#xD;
+[xUnit.net 00:00:15.70]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(104,0): at TvZes.Tests.Infrastruktur.Erwartung.Gleich(Object ist, Object soll, String text)&#xD;
+[xUnit.net 00:00:15.70]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Api\Tb1Abrechnung.cs(547,0): at TvZes.Tests.Api.Tb1Abrechnung.&lt;&gt;c__DisplayClass23_0.&lt;&lt;TF_AB_04_01&gt;b__0&gt;d.MoveNext()&#xD;
+[xUnit.net 00:00:15.70]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:15.70]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(145,0): at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung)&#xD;
+[xUnit.net 00:00:15.70]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(168,0): at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung)&#xD;
+[xUnit.net 00:00:15.70]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:15.70]       Output:&#xD;
+[xUnit.net 00:00:15.70]         Soll: Soll 25.12. = 0, Wochensoll 21.–25.12. = 1920 min (4 × 8 h)&#xD;
+[xUnit.net 00:00:15.70]         Ist:  Soll 25.12. = 480 min, Wochensoll 21.–25.12. = 2400 min (40 h 00 min). Tempus hat keinen Feiertagskalender (Pflichtenheft Tempus F08).&#xD;
+[xUnit.net 00:00:15.70]         Abweichung: Soll am Feiertag: erwartet 0, tatsächlich 480 | Wochensoll 21.–25.12.: erwartet 1920, tatsächlich 2400&#xD;
+[xUnit.net 00:00:19.13]       TvZes.Tests.Infrastruktur.Pruefabbruch : R-PL F7: Soll erlaubt (nur «abwesend»): erwartet True, tatsächlich False&#xD;
+[xUnit.net 00:00:19.13]       Stack Trace:&#xD;
+[xUnit.net 00:00:19.13]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(67,0): at TvZes.Tests.Infrastruktur.Erwartung.Melden(Boolean ok, String text)&#xD;
+[xUnit.net 00:00:19.13]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(104,0): at TvZes.Tests.Infrastruktur.Erwartung.Gleich(Object ist, Object soll, String text)&#xD;
+[xUnit.net 00:00:19.13]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Api\Tb2Berechtigungen.cs(147,0): at TvZes.Tests.Api.Tb2Berechtigungen.&lt;&gt;c__DisplayClass7_0.&lt;&lt;TF_BR_02&gt;b__1&gt;d.MoveNext()&#xD;
+[xUnit.net 00:00:19.13]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:19.13]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(145,0): at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung)&#xD;
+[xUnit.net 00:00:19.13]         C:\tempus_ym_md_gl\Tests\TvZes.Tests\Infrastruktur\Fall.cs(168,0): at TvZes.Tests.Infrastruktur.Faelle.Ausfuehren(Meta meta, Func`2 rumpf, String umgebung)&#xD;
+[xUnit.net 00:00:19.13]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:19.13]       Output:&#xD;
+[xUnit.net 00:00:19.13]         Soll: PH Anhang B: erlaubt (nur «abwesend»)&#xD;
+[xUnit.net 00:00:19.13]         Ist:  Zugriff verweigert · GET state?person 403; Projektbericht ohne Abwesenheitsangaben&#xD;
+[xUnit.net 00:00:19.13]         Abweichung: R-PL F7: Soll erlaubt (nur «abwesend»): erwartet True, tatsächlich False&#xD;
+[xUnit.net 00:00:28.38]   Finished:    TvZes.Tests (ID = '5a7b16fcf8eafc9566505f89f488620051e3401d863b599c2debe14ff6f11751')&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="POCKETSAGE" outcome="Error" timestamp="2026-12-20T17:11:11.8141901+01:00">
+        <Text>[xUnit.net 00:00:15.58]     TF-AB-03-01 · Ferien über Weihnachten: Feiertag und Wochenende nicht angerechnet [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="POCKETSAGE" outcome="Error" timestamp="2026-12-20T17:11:11.9349429+01:00">
+        <Text>[xUnit.net 00:00:15.70]     TF-AB-04-01 · Feiertag 25.12.2026 reduziert die Sollzeit auf 0 [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="POCKETSAGE" outcome="Error" timestamp="2026-12-20T17:11:15.3617642+01:00">
+        <Text>[xUnit.net 00:00:19.13]     TF-BR-02-07-R-PL · Matrix F7 «Abwesenheiten anderer Personen» für R-PL(nr: 7, rolle: "R-PL") [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

@@ -1,0 +1,191 @@
+{
+  "_hinweis": "Zuordnung der Testpersonen aus Testkonzept Kap. 5.2 zu den Konten der Testumgebung g06 (Liste ina3c-g06.md). Alle Personen sind fiktiv (RB-05). Abweichungen zum Testkonzept sind unter 'abweichung' festgehalten.",
+  "testpersonen": {
+    "TP-01": {
+      "login": "nora.keller",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "100 %",
+      "zweck": "Standardfall Zeiterfassung, Saldoübertrag (Anfangssaldo +90 min)"
+    },
+    "TP-02": {
+      "login": "olivia.zeller",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "50 %",
+      "zweck": "Teilzeit, Abwesenheiten, Gleitzeitsaldo bei Teilzeit"
+    },
+    "TP-03": {
+      "login": "stefan.meier",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "100 %, im Test ab 16.11.2026 50 %",
+      "zweck": "Pensumwechsel im Monat (FA-AR-04)"
+    },
+    "TP-04": {
+      "login": "tvzes.eintritt",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "100 %",
+      "zweck": "Eintritt 16.11.2026 (FA-AR-05)",
+      "abweichung": "Konto existiert nicht im Ausgangsstand und wird vom Test einmalig durch die Administration angelegt (idempotent)."
+    },
+    "TP-05": {
+      "login": null,
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "80 %",
+      "zweck": "Deaktiviertes Konto (FA-BR-08)",
+      "abweichung": "Tempus kennt keine Deaktivierung und kein Austrittsdatum, Testperson nicht herstellbar."
+    },
+    "TP-06": {
+      "login": "samira.frei",
+      "rolle": "R-PL",
+      "geschaeftsrolle": "Projektleitung",
+      "pensum": "100 %",
+      "zweck": "Projektleitung P1 = Kundenportal"
+    },
+    "TP-07": {
+      "login": "mara.vogel",
+      "rolle": "R-PL",
+      "geschaeftsrolle": "Projektleitung",
+      "pensum": "100 %",
+      "zweck": "Projektleitung P2 = Betrieb & Support, Negativtest auf P1"
+    },
+    "TP-07b": {
+      "login": "rafael.costa",
+      "rolle": "R-PL",
+      "geschaeftsrolle": "Projektleitung",
+      "pensum": "90 %",
+      "zweck": "Projektleitung P3 = Interne Weiterbildung, Leitungswechsel (F16)"
+    },
+    "TP-08": {
+      "login": "jonas.baumann",
+      "rolle": "R-EL",
+      "geschaeftsrolle": "Entwicklungsleitung",
+      "pensum": "100 %",
+      "zweck": "Gesamtübersicht aller Projekte"
+    },
+    "TP-09": {
+      "login": "elena.rossi",
+      "rolle": "R-PB",
+      "geschaeftsrolle": "HR",
+      "pensum": "80 %",
+      "zweck": "Personalbüro 1"
+    },
+    "TP-10": {
+      "login": "martina.mueller",
+      "rolle": "R-PB",
+      "geschaeftsrolle": "HR",
+      "pensum": "100 %",
+      "zweck": "Personalbüro 2, entscheidet Anträge von TP-09"
+    },
+    "TP-11": {
+      "login": "andrea.schmid",
+      "rolle": "R-AD",
+      "geschaeftsrolle": "Administration",
+      "pensum": "100 %",
+      "zweck": "Administration"
+    },
+    "TP-12": {
+      "login": null,
+      "rolle": "R-AD",
+      "geschaeftsrolle": "Administration",
+      "pensum": "-",
+      "zweck": "Zweites Admin-Konto",
+      "abweichung": "Testumgebung enthält nur ein Admin-Konto (Annahme TK-A3 nicht erfüllt). Admin-Tests laufen mit TP-11."
+    },
+    "TP-13": {
+      "login": "sara.haddad",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "100 %",
+      "zweck": "Monatsabschluss, Wiederöffnung, Lohnblatt (Zustandstest)"
+    },
+    "TP-14": {
+      "login": "tvzes.lohn",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "Mo 30 min",
+      "zweck": "Abnahmebeispiel Lohnblatt Tempus F19–F21 (7 h 30 min Arbeit + 30 min Gutschrift)",
+      "abweichung": "Wird vom Test einmalig durch die Administration angelegt (idempotent)."
+    },
+    "TP-15": {
+      "login": "florian.baer",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "100 %",
+      "zweck": "Passwortwechsel und Sitzungsende (F23), Passwort wird zurückgesetzt"
+    },
+    "TP-16": {
+      "login": "eva.hartmann",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "100 %",
+      "zweck": "Anmeldesperre nach 5 Fehlversuchen (NFA-SI-03)"
+    },
+    "TP-17": {
+      "login": "manuel.ziegler",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "100 %",
+      "zweck": "Anmeldebegrenzung nach 10 Fehlversuchen (Tempus Q01), Konto ist danach 2 min gesperrt"
+    },
+    "TP-18": {
+      "login": "noemi.gasser",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "100 %",
+      "zweck": "Stempeluhr, gleichzeitige Bearbeitung"
+    },
+    "TP-19": {
+      "login": "luca.meier",
+      "rolle": "R-MA",
+      "geschaeftsrolle": "Mitarbeit",
+      "pensum": "60 %",
+      "zweck": "Fremddaten für Negativtests von TP-01"
+    }
+  },
+  "geraete": {
+    "buero-edge": {
+      "login": "chiara.bernasconi",
+      "umgebung": "Büro: Arbeitsplatz-PC, Microsoft Edge, Firmennetz"
+    },
+    "homeoffice-chrome": {
+      "login": "dario.huber",
+      "umgebung": "Homeoffice: Notebook, Google Chrome, Zugang über Internet/HTTPS (VPN-Ersatz, Annahme A-03)"
+    },
+    "unterwegs-iphone": {
+      "login": "aylin.yilmaz",
+      "umgebung": "Unterwegs: Smartphone iPhone (WebKit/Safari-Engine), Mobilfunk simuliert (Latenz, Funkloch)"
+    },
+    "stichprobe-firefox": {
+      "login": "silvan.brunner",
+      "umgebung": "Stichprobe: PC, Mozilla Firefox"
+    }
+  },
+  "projekte": {
+    "P1": {
+      "name": "Kundenportal",
+      "leitung": "samira.frei"
+    },
+    "P2": {
+      "name": "Betrieb & Support",
+      "leitung": "mara.vogel"
+    },
+    "P3": {
+      "name": "Interne Weiterbildung",
+      "leitung": "rafael.costa",
+      "hinweis": "Tempus kennt keine deaktivierten Projekte (TK: P3 deaktiviert nicht herstellbar)"
+    },
+    "P4": {
+      "name": "TV-ZES Testprojekt P4",
+      "leitung": null,
+      "hinweis": "Wird vom Test einmalig angelegt: aktiv, niemandem zugewiesen (FA-ZE-03)"
+    }
+  },
+  "lasttest": {
+    "_hinweis": "Annahme A-09: alle 50 Konten gleichzeitig. Statt 50 zusätzlicher Konten werden die 50 vorhandenen Konten verwendet, ihre Lastbuchungen tragen die Notiz TVZES-LAST und werden am Ende gelöscht.",
+    "konten": "alle 50 Konten aus ina3c-g06.md"
+  }
+}

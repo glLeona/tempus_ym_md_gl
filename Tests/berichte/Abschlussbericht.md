@@ -87,7 +87,7 @@ Militärabsenzen fehlen (FB-05), und Krankmeldungen kann HR nicht stellvertreten
 sind im HR-Export nicht unterscheidbar (FB-13), es droht also eine Lohnzuordnung zur falschen Person.
 
 *Empfehlung:* Feiertagskalender (mindestens Kanton SG) und Austrittsdatum **vor** der Einführung nachrüsten, danach
-TB-1 als Regressionstest wiederholen (`npm run test:api`, ca. 7 min). Bis dahin keine Abrechnung über Tempus.
+TB-1 als Regressionstest wiederholen (`dotnet test TvZes.Tests --filter "FullyQualifiedName~.Api."`, ca. 7 min). Bis dahin keine Abrechnung über Tempus.
 
 ### RK-2 Unberechtigter Zugriff, Gesundheitsdaten (RZ 6) → **nicht freigeben**
 
@@ -102,11 +102,11 @@ aber in 7 Matrixzellen (FB-02, kritisch). HR fehlen dagegen Rechte, die die Roll
 statt 30 min Inaktivität, und gesperrt wird erst nach 10 statt 5 Fehlversuchen (FB-14).
 
 *Empfehlung:* Admin-Rechte auf Konten/Rollen/Projekte beschränken und HR-Rechte ergänzen, danach TB-2 wiederholen
-(`npx playwright test -g "TF-BR|TF-SI"`). Vor dem Produktivbetrieb einen separaten Penetrationstest durchführen (NZ-1).
+(`dotnet test TvZes.Tests --filter "DisplayName~TF-BR|DisplayName~TF-SI"`). Vor dem Produktivbetrieb einen separaten Penetrationstest durchführen (NZ-1).
 
 ### RK-3 Langsame Antworten oder Datenverlust bei Monatsend-Last (RZ 6) → **Freigabe mit Auflagen** (für diesen Bereich)
 
-*Geprüft (Node-Skript statt JMeter):* 50 Benutzer melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig.
+*Geprüft (C#-Lastprogramm statt JMeter):* 50 Benutzer melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig.
 Dazu ein Wettlauf mit 10 überlappenden Buchungen derselben Person, Auswertungen (HR-Stundenliste, Projektbericht) mit 5
 parallelen Abfragen × 5 Runden und eine Dauerlast von 60 min mit 50 Benutzern (Anmelden, Übersicht, Buchen, Löschen,
 Denkzeit 5–15 s).
@@ -126,7 +126,7 @@ Denkzeit 5–15 s).
 *Empfehlung:* Unter realistischer Dauerlast (Denkzeit) erfüllt Tempus NFA-LE-01 und NFA-ZU-01 deutlich. Die gleichzeitige Spitze (500 Schreibvorgänge innert 1 s) ist schärfer als der reale Monatsabschluss. Die
 SQLite-Datenbank serialisiert Schreibzugriffe, und die PBKDF2-Anmeldung ist bewusst rechenintensiv. Auflagen: (1) Die
 Meldung «Datenbank momentan nicht verfügbar» darf im Betrieb nicht auftreten; dazu sind Wartezeit/Retry im Server
-anzupassen. (2) Messung auf der Produktivhardware wiederholen (`npm run last:gleichzeitig`, `npm run last:dauer`).
+anzupassen. (2) Messung auf der Produktivhardware wiederholen (`dotnet run --project TvZes.Werkzeuge -- last gleichzeitig`, `dotnet run --project TvZes.Werkzeuge -- last dauer`).
 
 ### RK-4 Unklare Anforderungen (RZ 6) → **Klärung mit dem Auftraggeber vor dem nächsten Testzyklus**
 
@@ -157,7 +157,7 @@ Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und 
 | Bereich | Grund | Restrisiko / nächster Schritt |
 |---|---|---|
 | Echte Smartphones (iOS/Safari, Android/Chrome) | Windows-Sicherheit blockiert Playwright-WebKit/-Firefox; geprüft mit Chrome-Emulation iPhone 13 | Darstellungsfehler in Safari möglich → TF-KO-01-02 manuell |
-| Firefox-Stichprobe (NFA-KO-03) | wie oben | `npm run test:firefox` auf anderem Rechner |
+| Firefox-Stichprobe (NFA-KO-03) | wie oben | `TVZES_FIREFOX=1 dotnet test TvZes.Tests --filter "DisplayName~stichprobe-firefox"` auf anderem Rechner |
 | VPN im Homeoffice | kein VPN in der Testumgebung | Latenz-/Proxyeffekte ungeprüft |
 | Bedienbarkeit (NFA-IF-01/02) | braucht Testpersonen | manuelle Testfälle vorbereitet |
 | Aufbewahrung 5 Jahre (NFA-RE-02) | braucht Betreiberangaben | Interview/Dokumentenprüfung |
@@ -170,10 +170,10 @@ Die vollständigen Berichte mit Reproduktion, Testdaten, Soll/Ist, Umgebung und 
 ## 7 Abweichungen vom Testkonzept
 
 1. **Werkzeug Lasttest:** Auf dem Testrechner ist kein Java installiert, deshalb gibt es kein JMeter. Das Lastprofil aus TK
-   5.4 ist als Node-Skript `last/lasttest.mjs` umgesetzt (gleiche Benutzerzahl, Dauer, Kennzahlen p95 und Fehlerquote).
+   5.4 ist als C#-Programm `TvZes.Werkzeuge/Lasttest.cs` umgesetzt (gleiche Benutzerzahl, Dauer, Kennzahlen p95 und Fehlerquote).
    Die Ergebnisse liegen als JSON/MD vor.
 2. **Automatisierungsgrad:** Das TK sieht vor allem manuelle Systemtests vor. Wir haben die wiederholbaren Prio-1-Fälle
-   automatisiert (Playwright). Damit kann jeder Testfall als Regressionstest erneut laufen, und jede Durchführung
+   automatisiert (C# mit xUnit und Playwright für .NET). Damit kann jeder Testfall als Regressionstest erneut laufen, und jede Durchführung
    protokolliert Soll und Ist. Was nicht automatisierbar ist, steht als manueller Testfall bereit.
 3. **Smartphone:** Statt WebKit läuft die Smartphone-Emulation von Chrome (siehe Kapitel 6).
 4. **Nicht löschbare Testdaten:** Tempus kennt kein Löschen von Personen und Projekten. Die Konten `tvzes.eintritt` und
@@ -196,6 +196,6 @@ tragen die Bemerkung `TVZES…` und werden vor und nach jedem Lauf entfernt.
 2. Team: manuelle Testfälle (Bedienbarkeit, echte Smartphones, Aufbewahrung) im 2. Zyklus bis 08.01.2027 durchführen.
 3. Entwicklungsteam: FB-01 und FB-02 «sofort», die übrigen «hoch» vor der Einführung beheben. Für die beiden kritischen
    Fehler liegt eine Vorabmeldung bereit (`berichte/Vorabmeldung_kritische_Fehler.md`); sie ist vom Team zu versenden.
-4. Nach jeder Korrektur: zuerst `npm run nachtest -- FB-xx` für die betroffenen Fehlerberichte, danach `npm test`,
-   `npm run last:gleichzeitig` und `npm run protokoll` als Regressionstest. Ein Probelauf des Nachtests vom 19.12.2026
+4. Nach jeder Korrektur: zuerst `dotnet run --project TvZes.Werkzeuge -- nachtest FB-xx` für die betroffenen Fehlerberichte, danach `dotnet test TvZes.Tests`,
+   `dotnet run --project TvZes.Werkzeuge -- last gleichzeitig` und `dotnet run --project TvZes.Werkzeuge -- protokoll` als Regressionstest. Ein Probelauf des Nachtests vom 19.12.2026
    (ohne gelieferte Korrektur) bestätigt FB-01 und FB-19 als weiterhin offen (`ergebnisse/nachtest/`).

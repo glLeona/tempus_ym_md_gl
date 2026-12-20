@@ -179,8 +179,8 @@ Schweregrade gemäss PH Tab. 20 (kritisch / hoch / mittel / gering), Behebungspr
 | Anforderung / Risiko | NFA-ZU-02 (Prio 1); Antwortzeit unter Spitzenlast über der 2-s-Grenze (das Abnahmekriterium von LE-01, die 60-min-Dauerlast, ist erfüllt) / RK-3 |
 | Testfälle | TF-ZU-02-01 (1 Durchführungen nicht bestanden) |
 | Softwareversion | 1.1.0 (Unterrichtsausgabe vom 26.11.2026, Quellstand 009b57c gemäss Pflichtenheft Tempus; in der Anwendung nicht ablesbar, NFA-WA-01) |
-| Umgebung | Lastskript Node (Ersatz JMeter) |
-| Reproduktion | npm run last:gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig). |
+| Umgebung | Lastprogramm C# (Ersatz JMeter) |
+| Reproduktion | dotnet run --project TvZes.Werkzeuge -- last gleichzeitig (50 Konten melden sich gleichzeitig an und speichern je 10 Einträge gleichzeitig). |
 | Testdaten | 50 Konten aus testdaten/lastkonten.json, Tag 13.12.2026, Notiz TVZES-LAST |
 | Erwartet | Alle 50 angemeldet; 500 Einträge; p95 ≤ 2 s. |
 | Tatsächlich | 2 Anmeldungen HTTP 503 «Datenbank momentan nicht verfügbar»; Anmeldung aller 29 s; 480/480 gesendete Einträge korrekt gespeichert (keine Verluste/Duplikate), aber Speichern Median 10,9 s, p95 11,2 s. |

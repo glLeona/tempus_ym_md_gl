@@ -1,0 +1,12 @@
+{
+  "_hinweis": "Ausgangsstand der Testumgebung g06 vor dem ersten Testlauf (19.12.2026), auf den TvZes.Kern/Aufraeumen.cs zurückstellt.",
+  "projektleitungen": {
+    "Kundenportal": "samira.frei",
+    "Betrieb & Support": "mara.vogel",
+    "Interne Weiterbildung": "rafael.costa"
+  },
+  "projektleitungen_hinweis": "Die Leitung von «Interne Weiterbildung» wurde am 19.12.2026 um 20:04 durch einen Fehler im ersten Aufräumskript auf Mara Vogel gesetzt und um 20:1x auf Rafael Costa zurückgestellt. Der ursprüngliche Wert ist in Tempus nicht protokolliert (nur der neue Wert wird geloggt). Rafael Costa ist die Annahme: dritte Projektleitung, die im Server-Ausgangsstand zusätzlich zur Unterrichtsausgabe angelegt wurde. Mit der Lehrperson zu bestätigen.",
+  "monatsabschluesse": "keine",
+  "personen": 50, "projekte": 3,
+  "buchungen_okt_nov": "Demobuchungen 1.10.–25.11.2026, Dezember ohne Buchungen"
+}
